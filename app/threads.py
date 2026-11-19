@@ -166,6 +166,7 @@ class DownloadWorker(QRunnable):
         self.signals = WorkerSignals()
         self._cancel_requested = False
         self._final_path = None
+        self._last_progress_emit = 0.0
 
     def cancel(self):
         self._cancel_requested = True
@@ -179,6 +180,12 @@ class DownloadWorker(QRunnable):
         if tmp or fn:
             self.task.update_current_paths(tmpfilename=tmp, filename=fn)
         if d['status'] == 'downloading':
+            # yt-dlp calls this many times a second per fragment; the card only
+            # needs a few repaints a second, and every call is a queued signal.
+            now = time.monotonic()
+            if now - self._last_progress_emit < 0.25:
+                return
+            self._last_progress_emit = now
             total_bytes = d.get('total_bytes') or d.get('total_bytes_estimate')
             speed = (d.get('_speed_str') or '').strip()
             eta = (d.get('_eta_str') or '').strip()
