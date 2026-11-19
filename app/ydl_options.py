@@ -5,18 +5,56 @@ Kept free of Qt so it can be tested with a plain stand-in for QSettings.
 import logging
 import os
 import re
+import shutil
+import tempfile
+import threading
 
 logger = logging.getLogger(__name__)
 
 
-def cookie_options(settings) -> dict:
+class TempFiles:
+    """Files a single worker created and must remove when it is done."""
+
+    def __init__(self):
+        self.paths = []
+
+    def add(self, path):
+        self.paths.append(path)
+
+    def close(self):
+        for path in self.paths:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        self.paths = []
+
+
+# yt-dlp rewrites its cookiefile when the YoutubeDL object closes. With several
+# workers on the user's file that truncates it under the others, so each worker
+# gets a private copy and the original is never opened for writing.
+_snapshot_lock = threading.Lock()
+
+
+def snapshot_cookie_file(path, temp: TempFiles) -> str:
+    with _snapshot_lock:
+        fd, copy = tempfile.mkstemp(prefix='umd-cookies-', suffix='.txt')
+        os.close(fd)
+        temp.add(copy)
+        shutil.copyfile(path, copy)
+    return copy
+
+
+def cookie_options(settings, temp: TempFiles = None) -> dict:
     opts = {}
     if not settings.value('use_cookies', False, type=bool):
         return opts
     if settings.value('cookie_source_type', 'file') == 'file':
         cookie_file = settings.value('cookies_path', '')
         if cookie_file and os.path.exists(cookie_file):
-            opts['cookiefile'] = cookie_file
+            if temp is None:
+                raise ValueError('a cookie file needs a TempFiles to clean up its copy')
+            opts['cookiefile'] = snapshot_cookie_file(cookie_file, temp)
     else:
         browser = settings.value('cookie_browser', settings.value('cookie_source', 'none'))
         if browser and browser != 'none':
@@ -24,13 +62,13 @@ def cookie_options(settings) -> dict:
     return opts
 
 
-def common_options(settings) -> dict:
+def common_options(settings, temp: TempFiles = None) -> dict:
     opts = {
         # EJS support for YouTube (requires Deno runtime)
         'enable_js': True,
         'remote_components': {'ejs:github': True},
     }
-    opts.update(cookie_options(settings))
+    opts.update(cookie_options(settings, temp))
     # Off unless the user asks: it used to be forced on for every request,
     # which silently lets anyone on the network read or alter the traffic.
     if settings.value('ignore_ssl_errors', False, type=bool):
@@ -52,8 +90,8 @@ def speed_limit_bytes(settings) -> int:
     return max(0, kbps) * 1024
 
 
-def download_options(settings) -> dict:
-    opts = common_options(settings)
+def download_options(settings, temp: TempFiles = None) -> dict:
+    opts = common_options(settings, temp)
     limit = speed_limit_bytes(settings)
     if limit:
         opts['ratelimit'] = limit

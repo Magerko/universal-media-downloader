@@ -16,7 +16,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .paths import default_download_dir
-from .ydl_options import common_options, download_options, subtitle_options
+from .ydl_options import TempFiles, common_options, download_options, subtitle_options
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +104,7 @@ class InfoWorker(QRunnable):
         self.signals = WorkerSignals()
 
     def run(self):
+        temp = TempFiles()
         try:
             ydl_opts = {
                 'quiet': True,
@@ -112,7 +113,7 @@ class InfoWorker(QRunnable):
                 # видео. На одиночную ссылку не влияет.
                 'extract_flat': 'in_playlist',
             }
-            ydl_opts.update(common_options(self.settings))
+            ydl_opts.update(common_options(self.settings, temp))
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(self.url, download=False)
                 if info.get('_type') == 'playlist':
@@ -124,6 +125,8 @@ class InfoWorker(QRunnable):
         except Exception as e:
             logger.error(f"InfoWorker error for {self.url}: {e}")
             self.signals.error.emit(str(e))
+        finally:
+            temp.close()
 
 
 class ThumbnailWorker(QRunnable):
@@ -608,6 +611,7 @@ class DownloadWorker(QRunnable):
         return [{'key': 'FFmpegVideoRemuxer', 'preferedformat': 'webm>mp4/mkv>mp4/flv>mp4'}]
 
     def run(self):
+        temp = TempFiles()
         try:
             platform = self.task.platform.lower().replace(' ', '_').replace('(', '').replace(')', '')
             quality_key = f'quality_{platform}'
@@ -635,7 +639,7 @@ class DownloadWorker(QRunnable):
                 # карточки: с общим прогрессом и одним именем файла на всех.
                 'noplaylist': True,
             }
-            ydl_opts.update(download_options(self.settings))
+            ydl_opts.update(download_options(self.settings, temp))
             # Only pass ffmpeg_location when we actually have one: handing
             # yt-dlp a None makes it treat "None" as a path instead of falling
             # back to its own discovery.
@@ -717,6 +721,7 @@ class DownloadWorker(QRunnable):
             logger.error(f"DownloadWorker error for {self.task.url}: {traceback.format_exc()}")
             self.signals.error.emit(self._explain_error(str(e)))
         finally:
+            temp.close()
             if self.task.status != self.task.Status.COMPLETED:
                 path = self.task.save_path or self._default_save_path()
                 self._cleanup_incomplete(path)
