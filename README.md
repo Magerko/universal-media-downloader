@@ -5,188 +5,158 @@
 </p>
 
 <p align="center">
-  <b>Универсальный загрузчик медиа</b> - десктопное приложение для скачивания видео и аудио с популярных платформ.
+  <b>English</b> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.uk.md">Українська</a> ·
+  <a href="README.zh.md">简体中文</a>
 </p>
 
 <p align="center">
-  <a href="#возможности">Возможности</a> •
-  <a href="#установка">Установка</a> •
-  <a href="#требования">Требования</a> •
-  <a href="#использование">Использование</a> •
-  <a href="#скриншоты">Скриншоты</a>
+  A desktop app for downloading video and audio from popular sites. Built on yt-dlp and PyQt6.
 </p>
 
----
+## Download for Windows
 
-## Возможности
+**[Download the latest release](https://github.com/Magerko/universal-media-downloader/releases/latest)** and run `UniversalMediaDownloader-<version>-setup.exe`.
 
-- **Поддержка платформ**: YouTube, TikTok, Instagram, VK, RuTube, Twitch, Kick, Kinopoisk и другие
-- **Выбор качества**: индивидуальные настройки для каждой платформы
-- **Извлечение аудио**: конвертация в MP3 (192kbps)
-- **Параллельные загрузки**: настраиваемое количество одновременных загрузок
-- **История загрузок**: отслеживание всех скачанных файлов
-- **Субтитры**: загрузка субтитров (EN, RU, UK)
-- **Cookies**: авторизация через файл или браузер
-- **Drag & Drop**: перетаскивание ссылок и .txt файлов
-- **Темы**: тёмная и светлая
-- **Локализация**: русский, английский, украинский
-- **Автообновление**: проверка обновлений yt-dlp при запуске
+- No Python, FFmpeg or administrator rights needed: FFmpeg is bundled and the app installs into your user profile.
+- Prefer no installer? The same release has a portable `UniversalMediaDownloader-windows-x64.zip`.
+- The installer is not code-signed, so Windows SmartScreen may show a warning the first time. Choose "More info", then "Run anyway".
+- The app checks for new releases at startup and offers a download link. Every release ships with the newest yt-dlp, so updating also fixes sites that stopped working.
 
-## Требования
+## Features
 
-- **Python** 3.10+
-- **Deno** 2.0+ (требуется для загрузки с YouTube)
-- **FFmpeg** (включён в проект или системный)
+- **Many sites**: YouTube, TikTok, Instagram, VK, RuTube, Twitch, Kick, Kinopoisk and everything else yt-dlp supports
+- **Quality**: a default per site, or pick a specific format for a single video
+- **Playlists**: add a whole playlist or only the video you linked
+- **Trim by time**: download just the part you need
+- **Audio**: extract to MP3 (192 kbps)
+- **Parallel downloads** with an optional speed limit, and "Retry all failed"
+- **Subtitles** in the languages you choose
+- **Network**: proxy support; certificate checks stay on unless you turn them off
+- **Cookies** from a file or a browser
+- **History** of downloads
+- **Drag and drop** for links and `.txt` files
+- **Themes**: dark and light
+- **Interface languages**: English, Russian, Ukrainian, Simplified Chinese, plus French and Spanish. The system language is used by default, English otherwise.
 
-### Установка Deno (обязательно для YouTube)
+## Running from source
 
-**Windows (PowerShell):**
-```powershell
-irm https://deno.land/install.ps1 | iex
-```
+Requires Python 3.10+.
 
-**macOS/Linux:**
 ```bash
-curl -fsSL https://deno.land/install.sh | sh
-```
-
-### FFmpeg
-
-FFmpeg используется для объединения видео и аудио потоков, конвертации форматов и извлечения аудио.
-
-**Вариант 1:** Приложение уже содержит FFmpeg в папке `assets/ffmpeg/`
-
-**Вариант 2:** Установить системно:
-
-**Windows:**
-```powershell
-winget install FFmpeg
-```
-или скачать с [ffmpeg.org](https://ffmpeg.org/download.html)
-
-**macOS:**
-```bash
-brew install ffmpeg
-```
-
-**Linux:**
-```bash
-sudo apt install ffmpeg  # Debian/Ubuntu
-sudo dnf install ffmpeg  # Fedora
-```
-
-## Установка
-
-1. **Клонируйте репозиторий:**
-```bash
-git clone https://github.com/YOUR_USERNAME/universal-media-downloader.git
+git clone https://github.com/Magerko/universal-media-downloader.git
 cd universal-media-downloader
 ```
 
-2. **Создайте виртуальное окружение:**
+With [uv](https://docs.astral.sh/uv/#installation):
+
+```bash
+uv run main.py
+```
+
+Or with pip:
+
 ```bash
 python -m venv .venv
-```
-
-3. **Активируйте виртуальное окружение:**
-
-Windows:
-```bash
-.venv\Scripts\activate
-```
-
-macOS/Linux:
-```bash
-source .venv/bin/activate
-```
-
-4. **Установите зависимости:**
-```bash
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-5. **Запустите приложение:**
-```bash
 python main.py
 ```
 
-## Использование
+Run the tests with `pip install pytest` and `python -m pytest`.
 
-1. Вставьте ссылку в поле ввода и нажмите Enter или кнопку "+"
-2. Настройте качество в разделе "Настройки" (опционально)
-3. Нажмите "Скачать все"
+### FFmpeg
 
-### Поддерживаемые способы добавления ссылок:
-- Вставка в поле ввода
-- Drag & Drop ссылки или .txt файла
-- Вставка из буфера обмена (кнопка "Вставить")
+FFmpeg merges video and audio streams, converts formats and extracts audio. The Windows release already contains it. From source the app uses the first one it finds in this order: next to the app (`ffmpeg/`, `assets/ffmpeg/bin/`), then your `PATH`. The repository itself does not ship FFmpeg binaries; the release workflow downloads them at build time. Without FFmpeg the app still starts and downloads files that need no merging.
 
-## Скриншоты
+```powershell
+winget install FFmpeg          # Windows
+```
+```bash
+brew install ffmpeg            # macOS
+sudo apt install ffmpeg        # Debian/Ubuntu
+sudo dnf install ffmpeg        # Fedora
+sudo pacman -S ffmpeg          # Arch
+```
+
+**macOS: "FFmpeg was not found" even though it is installed.** Apps started outside a terminal do not always inherit the `PATH` that Homebrew sets up. Start the app from a terminal, or copy the binary next to the project:
+
+```bash
+mkdir -p assets/ffmpeg/bin
+cp "$(which ffmpeg)" assets/ffmpeg/bin/ffmpeg
+chmod +x assets/ffmpeg/bin/ffmpeg
+```
+
+### Deno (for YouTube)
+
+YouTube hands out some formats only to programs that can run JavaScript. Downloading works without Deno, but the quality list may lack the highest resolutions. The About tab shows whether Deno was found and offers the install command.
+
+```powershell
+irm https://deno.land/install.ps1 | iex      # Windows
+```
+```bash
+curl -fsSL https://deno.land/install.sh | sh  # macOS / Linux
+```
+
+When running from source, "Check for updates" in the About tab can update yt-dlp itself through pip.
+
+## Usage
+
+1. Paste a link and press Enter or the "+" button.
+2. Adjust quality, network and subtitle options in Settings (optional).
+3. Press "Download all".
+
+You can also drop links or a `.txt` file onto the window, or use the "Paste" button.
+
+## Screenshots
 
 <p align="center">
-  <img src="screenshots/main.PNG" alt="Main Screen" width="600">
+  <img src="screenshots/main.PNG" alt="Main screen" width="600">
 </p>
 
 <p align="center">
   <img src="screenshots/settings.PNG" alt="Settings" width="600">
 </p>
 
-## Структура проекта
+## Project layout
 
 ```
-Downloader/
-├── app/                    # Основной код приложения
-│   ├── main_window.py      # Главное окно
-│   ├── download_manager.py # Менеджер загрузок
-│   ├── download_task.py    # Модель задачи
-│   ├── threads.py          # Воркеры (загрузка, превью)
-│   ├── settings_tab.py     # Вкладка настроек
-│   ├── history_tab.py      # Вкладка истории
-│   ├── about_tab.py        # Вкладка "О программе"
-│   ├── theme_manager.py    # Управление темами
-│   ├── translation.py      # Система локализации
-│   ├── update_checker.py   # Проверка обновлений yt-dlp
-│   └── ...
-├── assets/                 # Ресурсы
-│   ├── ffmpeg/             # FFmpeg бинарники
-│   ├── logos/              # Логотипы платформ
-│   ├── en.json             # Английская локализация
-│   ├── ru.json             # Русская локализация
-│   └── uk.json             # Украинская локализация
-├── main.py                 # Точка входа
-├── requirements.txt        # Зависимости Python
-└── README.md
+├── app/                    # application code
+│   ├── main_window.py      # main window
+│   ├── download_manager.py # download queue
+│   ├── download_task.py    # task model
+│   ├── threads.py          # workers (info, download, thumbnails)
+│   ├── ydl_options.py      # yt-dlp options built from settings
+│   ├── settings_tab.py     # settings page
+│   ├── history_tab.py      # history page
+│   ├── update_checker.py   # yt-dlp and app release checks
+│   ├── translation.py      # localization
+│   └── version.py          # the app version
+├── assets/                 # icons, logos and the translations (en, ru, uk, zh, fr, es)
+├── tests/                  # pytest
+├── main.py                 # entry point
+├── requirements.txt        # Python dependencies
+└── UniversalMediaDownloader.spec, installer.iss  # Windows build (see .github/workflows)
 ```
 
-## Зависимости
+## Known issues
 
-- **PyQt6** - GUI фреймворк
-- **yt-dlp[curl-cffi]** - движок загрузки
-- **requests** - HTTP клиент
-- **packaging** - работа с версиями
+**YouTube fails with "Signature solving failed".** yt-dlp needs a JavaScript runtime for YouTube. Install Deno (see above) and restart the app.
 
-## Известные проблемы
+**A VK video fails because of subtitles.** Some VK subtitle formats cannot be saved by yt-dlp ([yt-dlp#17321](https://github.com/yt-dlp/yt-dlp/issues/17321)). The app then retries without subtitles and marks the download with a note.
 
-### YouTube не работает / ошибка "Signature solving failed"
+## Feedback
 
-Это происходит из-за того, что yt-dlp теперь требует JavaScript runtime для работы с YouTube.
+Found a bug or want a feature? [Open an issue](https://github.com/Magerko/universal-media-downloader/issues). For a bug, please include the app version (About tab), the link that failed if it is public, and the end of the log (the "Open logs" button; set `UMD_DEBUG=1` for a detailed one). News and updates: [Telegram](https://t.me/magerdev1). Pull requests are welcome.
 
-**Решение:**
-1. Установите Deno (см. раздел "Требования")
-2. Перезапустите приложение
+## Author
 
-## Автор
+**Magerko** · [Telegram](https://t.me/magerdev1) · Support the project: [DonatePay](https://donatepay.eu/don/34347) · [in UAH](https://donatello.to/magerdev1)
 
-**Telegram:** [@magerdev1](https://t.me/magerdev1) — там выходят новые программы и обновления.
+Thanks to everyone who contributed ideas and translations: Iliya Glazunov, Sagah123, iShawyha, Elerphore.
 
-**Поддержать разработку:** [DonatePay](https://donatepay.eu/don/34347) · [в гривнах](https://donatello.to/magerdev1)
+## License
 
-## Лицензия
-
-MIT License - см. файл LICENSE для подробностей.
-
----
-
-<p align="center">
-  Сделано с ❤️ на Python и PyQt6
-</p>
+MIT, see [LICENSE](LICENSE).
