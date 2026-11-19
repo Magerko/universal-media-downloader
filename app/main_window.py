@@ -26,6 +26,7 @@ from .format_dialog import FormatDialog
 from .flow_layout import FlowLayout
 from .update_checker import UpdateChecker
 from . import paths
+from .safe_text import tooltip
 
 logger = logging.getLogger(__name__)
 
@@ -669,6 +670,7 @@ class MainWindow(QMainWindow):
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle(self.translator.translate('playlist_found_title'))
         key = 'playlist_found_in_video' if single_url else 'playlist_found_text'
+        box.setTextFormat(Qt.TextFormat.PlainText)
         box.setText(self.translator.translate(key).format(count=len(urls)))
         if title:
             box.setInformativeText(title)
@@ -856,7 +858,7 @@ class MainWindow(QMainWindow):
             text = url if len(url) <= max_len else f"{url[:max_len - 3]}..."
             b = QPushButton(text)
             b.setObjectName('SecondaryButton')
-            b.setToolTip(url)
+            b.setToolTip(tooltip(url))
             b.clicked.connect(lambda _, u=url: self._add_recent_and_queue(u))
             self.recent_buttons_layout.addWidget(b)
 

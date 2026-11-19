@@ -7,6 +7,7 @@ from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from .download_task import DownloadTask
 from .timecode import format_timecode
 from . import paths
+from .safe_text import plain_label, tooltip
 
 
 def _current_theme() -> str:
@@ -60,10 +61,12 @@ class DownloadItemWidget(QWidget):
         self.title_label = QLabel(self.task.title)
         self.title_label.setObjectName('TitleLabel')
         self.title_label.setWordWrap(True)
+        plain_label(self.title_label)
 
         self.url_label = QLabel(self.task.url)
         self.url_label.setObjectName('UrlLabel')
         self.url_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        plain_label(self.url_label)
 
         self.progress_bar = QProgressBar()
         self.progress_bar.setFixedHeight(8)
@@ -79,6 +82,7 @@ class DownloadItemWidget(QWidget):
 
         self.status_label = QLabel()
         self.status_label.setObjectName('StatusLabelItem')
+        plain_label(self.status_label)
         status_row.addWidget(self.status_label, 1)
 
         # На виду, а не только в меню по правой кнопке: по карточке в
@@ -256,7 +260,7 @@ class DownloadItemWidget(QWidget):
 
     def update_ui(self):
         self.url_label.setText(self._subtitle())
-        self.url_label.setToolTip(self.task.url)
+        self.url_label.setToolTip(tooltip(self.task.url))
         marks = [m for m in (self.task.format_label, self._clip_badge()) if m]
         suffix = '  ·  '.join(marks)
         self.title_label.setText(f'{self.task.title}  ·  {suffix}' if suffix else self.task.title)

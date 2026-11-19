@@ -13,6 +13,7 @@ from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtCore import QUrl
 
 from . import paths
+from .safe_text import tooltip
 
 logger = logging.getLogger(__name__)
 
@@ -292,7 +293,7 @@ class HistoryTab(QWidget):
             if len(title) > 60:
                 title = title[:57] + '...'
             title_item = QTableWidgetItem(title)
-            title_item.setToolTip(entry.get('title', ''))
+            title_item.setToolTip(tooltip(entry.get('title', '')))
             self.table.setItem(row, 1, title_item)
 
             # Platform
