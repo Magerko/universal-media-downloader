@@ -190,7 +190,7 @@ class DownloadWorker(QRunnable):
                 if speed:
                     parts.append(speed)
                 if eta:
-                    parts.append(f"осталось {eta}")
+                    parts.append(self.translator.translate('progress_eta_left').format(eta=eta))
                 self.task.update_progress(percent, " | ".join(parts))
             else:
                 # При обрезке по времени качается участок, и общего размера
@@ -198,34 +198,35 @@ class DownloadWorker(QRunnable):
                 # полоса стояла на нуле без единой подписи — со стороны
                 # неотличимо от зависшей программы.
                 done = d.get('downloaded_bytes') or 0
-                parts = [f"Скачано {done / 1048576:.1f} МБ"]
+                parts = [self.translator.translate('progress_downloaded').format(
+                    mb=f'{done / 1048576:.1f}')]
                 if speed:
                     parts.append(speed)
                 self.task.update_progress(self.task.progress or 1, " | ".join(parts))
         elif d['status'] == 'finished':
             self.task.set_status(self.task.Status.PROCESSING)
-            self.task.update_progress(90, "Обработка файла...")
+            self.task.update_progress(90, self.translator.translate('progress_processing_file'))
             final_path = d.get('filename')
             if final_path:
                 self.task.update_current_paths(filename=final_path)
 
-    # yt-dlp зовёт шаги обработки именами своих классов.
+    # yt-dlp зовёт шаги обработки именами своих классов; значения — ключи
+    # перевода.
     POSTPROCESSOR_NAMES = {
-        'Merger': 'Соединение видео и звука',
-        'FFmpegMerger': 'Соединение видео и звука',
-        'VideoRemuxer': 'Смена контейнера',
-        'FFmpegVideoRemuxer': 'Смена контейнера',
-        'VideoConvertor': 'Перекодирование видео',
-        'FFmpegVideoConvertor': 'Перекодирование видео',
-        'ExtractAudio': 'Извлечение звука',
-        'FFmpegExtractAudio': 'Извлечение звука',
-        'FFmpegVideoRemuxer': 'Смена контейнера',
-        'FFmpegMetadata': 'Запись сведений о файле',
-        'EmbedThumbnail': 'Встраивание обложки',
-        'FFmpegEmbedSubtitle': 'Встраивание субтитров',
-        'FFmpegSubtitlesConvertor': 'Подготовка субтитров',
-        'MoveFiles': 'Перенос файла',
-        'MoveFilesAfterDownload': 'Перенос файла',
+        'Merger': 'pp_merge',
+        'FFmpegMerger': 'pp_merge',
+        'VideoRemuxer': 'pp_remux',
+        'FFmpegVideoRemuxer': 'pp_remux',
+        'VideoConvertor': 'pp_convert',
+        'FFmpegVideoConvertor': 'pp_convert',
+        'ExtractAudio': 'pp_extract_audio',
+        'FFmpegExtractAudio': 'pp_extract_audio',
+        'FFmpegMetadata': 'pp_metadata',
+        'EmbedThumbnail': 'pp_embed_thumbnail',
+        'FFmpegEmbedSubtitle': 'pp_embed_subtitles',
+        'FFmpegSubtitlesConvertor': 'pp_convert_subtitles',
+        'MoveFiles': 'pp_move_file',
+        'MoveFilesAfterDownload': 'pp_move_file',
     }
 
     def postprocessor_hook(self, d):
@@ -235,10 +236,11 @@ class DownloadWorker(QRunnable):
         pp_name = d.get('postprocessor', '')
         if status == 'started':
             # Незнакомое имя оставляем как есть: список растёт с версиями.
-            readable = self.POSTPROCESSOR_NAMES.get(pp_name, pp_name)
+            key = self.POSTPROCESSOR_NAMES.get(pp_name)
+            readable = self.translator.translate(key) if key else pp_name
             self.task.update_progress(92, f"{readable}...")
         elif status == 'finished':
-            self.task.update_progress(98, "Завершение...")
+            self.task.update_progress(98, self.translator.translate('progress_finishing'))
 
     def _default_save_path(self):
         # Used to be a "downloads" folder beside the code, which lands inside a
@@ -274,9 +276,7 @@ class DownloadWorker(QRunnable):
 
     def _require_ffmpeg(self):
         if not self.ffmpeg_path:
-            raise RuntimeError(
-                'This download needs FFmpeg, which was not found. Install it and '
-                'put it on your PATH, or use the release build that bundles it.')
+            raise RuntimeError(self.translator.translate('ffmpeg_required_error'))
 
     def _strip_audio_copy(self, in_path, out_path):
         self._require_ffmpeg()
@@ -295,7 +295,7 @@ class DownloadWorker(QRunnable):
                                    creationflags=creation_flags)
 
         # Обновляем прогресс во время обработки
-        self.task.update_progress(99, "Удаление звука...")
+        self.task.update_progress(99, self.translator.translate('progress_removing_audio'))
 
         # Ждем завершения с периодической проверкой отмены
         while process.poll() is None:
@@ -320,7 +320,7 @@ class DownloadWorker(QRunnable):
             '-movflags', '+faststart', '-an', out_path
         ]
         self._run_ffmpeg_with_progress(
-            cmd, 'Перекодирование видео',
+            cmd, self.translator.translate('progress_reencoding'),
             self._media_duration(in_path), base_pct=90, span_pct=9)
 
     def _download_with_retry(self, ydl, attempts: int = 3):
@@ -356,7 +356,8 @@ class DownloadWorker(QRunnable):
                     raise
                 logger.warning('Попытка %d не удалась (%s), повторяю', attempt, text[:120])
                 self.task.update_progress(
-                    2, f'Сервер отказал, повтор {attempt + 1} из {attempts}...')
+                    2, self.translator.translate('progress_retry').format(
+                        attempt=attempt + 1, attempts=attempts))
                 time.sleep(3 * attempt)
                 attempt += 1
 
@@ -397,7 +398,7 @@ class DownloadWorker(QRunnable):
         duration = (end - start) if end is not None else None
         try:
             self._run_ffmpeg_with_progress(
-                cmd, 'Вырезается выбранный отрезок', duration,
+                cmd, self.translator.translate('progress_cutting'), duration,
                 base_pct=90, span_pct=9)
         except Exception:
             if os.path.exists(out_path):
@@ -428,7 +429,7 @@ class DownloadWorker(QRunnable):
         ]
         try:
             self._run_ffmpeg_with_progress(
-                cmd, 'Перекодирование видео',
+                cmd, self.translator.translate('progress_reencoding'),
                 self._media_duration(path), base_pct=90, span_pct=9)
         except Exception:
             if os.path.exists(out_path):
@@ -529,7 +530,8 @@ class DownloadWorker(QRunnable):
                 # По фактической скорости: на разном железе она разная.
                 if fraction > 0.01:
                     remaining = elapsed / fraction - elapsed
-                    text = f'{label} — осталось {self._format_eta(remaining)}'
+                    text = self.translator.translate('progress_label_eta').format(
+                        label=label, eta=self._format_eta(remaining, self.translator))
                 else:
                     text = f'{label}...'
                 # pyqtSignal(int, str) — дробное значение уронит emit.
@@ -545,15 +547,15 @@ class DownloadWorker(QRunnable):
                 returncode, cmd, None, ''.join(c for c in stderr_chunks if c))
 
     @staticmethod
-    def _format_eta(seconds):
+    def _format_eta(seconds, translator):
         seconds = int(max(0, seconds))
         if seconds < 60:
-            return f'{seconds} сек'
+            return translator.translate('eta_seconds').format(s=seconds)
         minutes, seconds = divmod(seconds, 60)
         if minutes < 60:
-            return f'{minutes} мин {seconds:02d} сек'
+            return translator.translate('eta_minutes').format(m=minutes, s=seconds)
         hours, minutes = divmod(minutes, 60)
-        return f'{hours} ч {minutes:02d} мин'
+        return translator.translate('eta_hours').format(h=hours, m=minutes)
 
     # Признаки того, что YouTube упёрся именно в отсутствие движка JavaScript.
     _JS_FAILURE_MARKERS = (
@@ -573,10 +575,7 @@ class DownloadWorker(QRunnable):
             return message
         if shutil.which('deno'):
             return message
-        return (f'{message}\n\n'
-                'Похоже, YouTube требует движок JavaScript. Установите Deno '
-                '(deno.com) и повторите загрузку — в PowerShell:\n'
-                'irm https://deno.land/install.ps1 | iex')
+        return self.translator.translate('deno_hint').format(message=message)
 
     def _record_final_path(self, path):
         self._final_path = path
@@ -672,21 +671,21 @@ class DownloadWorker(QRunnable):
             # о видео запрашиваются по сети, а YouTube вдобавок режет скорость.
             # Без этой строки карточка всё это время пуста, и программа
             # выглядит зависшей.
-            self.task.update_progress(1, 'Получение сведений о видео...')
+            self.task.update_progress(1, self.translator.translate('progress_fetching_info'))
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(self.task.url, download=False)
                 predicted_filepath = ydl.prepare_filename(info)
                 if self.task.is_stop_requested() or self._cancel_requested:
                     raise yt_dlp.utils.DownloadCancelled("Download stopped before start.")
-                self.task.update_progress(2, 'Начинается загрузка...')
+                self.task.update_progress(2, self.translator.translate('progress_starting'))
                 self._download_with_retry(ydl)
                 # Хук не срабатывает, если файл уже был скачан ранее; тогда
                 # опираемся на предсказание, как и раньше.
                 final_filepath = self._final_path or predicted_filepath
                 if video_only_mode:
                     try:
-                        self.task.update_progress(98, "Обработка видео (удаление звука)...")
+                        self.task.update_progress(98, self.translator.translate('progress_stripping_audio'))
                         self._force_video_only(final_filepath)
                     except Exception as e:
                         logger.error(f"Strip-audio failed for {self.task.url}: {e}")

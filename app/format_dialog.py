@@ -24,12 +24,12 @@ def codec_name(vcodec):
     return (vcodec or '').split('.')[0] or '—'
 
 
-def format_size(size):
+def format_size(size, translator):
     if not size:
         return '—'
     if size >= 1024 ** 3:
-        return f'{size / 1024 ** 3:.2f} ГБ'
-    return f'{size / 1024 ** 2:.0f} МБ'
+        return translator.translate('size_gb').format(value=f'{size / 1024 ** 3:.2f}')
+    return translator.translate('size_mb').format(value=f'{size / 1024 ** 2:.0f}')
 
 
 class FormatDialog(QDialog):
@@ -107,7 +107,7 @@ class FormatDialog(QDialog):
                 str(int(fmt['fps'])) if fmt.get('fps') else '—',
                 codec_name(fmt.get('vcodec')),
                 (fmt.get('ext') or '—').upper(),
-                format_size(fmt.get('filesize')),
+                format_size(fmt.get('filesize'), self.translator),
             ]
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
