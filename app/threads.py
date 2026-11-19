@@ -170,6 +170,8 @@ class DownloadWorker(QRunnable):
         self._cancel_requested = False
         self._final_path = None
         self._last_progress_emit = 0.0
+        self._owned_paths = set()
+        self._written_names = set()
 
     def cancel(self):
         self._cancel_requested = True
@@ -182,6 +184,7 @@ class DownloadWorker(QRunnable):
         tmp = d.get('tmpfilename')
         if tmp or fn:
             self.task.update_current_paths(tmpfilename=tmp, filename=fn)
+        self._track_paths(d)
         if d['status'] == 'downloading':
             # yt-dlp calls this many times a second per fragment; the card only
             # needs a few repaints a second, and every call is a queued signal.
@@ -258,31 +261,36 @@ class DownloadWorker(QRunnable):
         # Program Files.
         return default_download_dir()
 
-    def _cleanup_incomplete(self, save_path):
-        try:
-            paths = set()
-            if self.task.current_tmpfilename:
-                paths.add(self.task.current_tmpfilename)
-            if self.task.current_filename and os.path.exists(self.task.current_filename):
-                paths.add(self.task.current_filename)
-            if self.task.video_id:
-                marker = f"[{self.task.video_id}]"
-                for name in os.listdir(save_path):
-                    if marker in name:
-                        paths.add(os.path.join(save_path, name))
-            for pattern in ("*.part", "*.ytdl", "*.temp", "*.aria2", "*.fragment", "*.frag", "*.downloading"):
-                for p in glob.glob(os.path.join(save_path, pattern)):
-                    if self.task.video_id and f"[{self.task.video_id}]" not in os.path.basename(p):
-                        continue
-                    paths.add(p)
-            for p in list(paths):
+    def _track_paths(self, d):
+        """Remembers the files this worker itself is writing.
+
+        Only these may be deleted if the download does not finish. Searching
+        the folder by video id or by *.part used to remove a finished copy of
+        the same video from an earlier run and other downloads' partial files.
+        """
+        tmp = d.get('tmpfilename')
+        if tmp:
+            self._owned_paths.add(tmp)
+        name = d.get('filename')
+        if not name:
+            return
+        if d.get('status') == 'downloading':
+            self._written_names.add(name)
+        elif d.get('status') == 'finished' and name in self._written_names:
+            # A "finished" report for a name we never saw downloading means
+            # yt-dlp found it already on disk: that file is not ours.
+            self._owned_paths.add(name)
+
+    def _cleanup_incomplete(self, save_path=None):
+        for path in list(self._owned_paths):
+            candidates = [path, path + '.ytdl']
+            candidates += glob.glob(glob.escape(path) + '-Frag*')
+            for candidate in candidates:
                 try:
-                    if os.path.isfile(p):
-                        os.remove(p)
-                except Exception:
+                    if os.path.isfile(candidate):
+                        os.remove(candidate)
+                except OSError:
                     pass
-        except Exception:
-            pass
 
     def _require_ffmpeg(self):
         if not self.ffmpeg_path:

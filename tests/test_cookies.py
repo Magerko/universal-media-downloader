@@ -53,13 +53,16 @@ def test_each_worker_gets_its_own_copy_and_the_original_is_untouched(cookie_file
     assert open(cookie_file, 'rb').read() == before
 
 
-def test_copies_are_removed(cookie_file):
+def test_copies_are_removed(cookie_file, tmp_path, monkeypatch):
+    scratch = tmp_path / 'scratch'
+    scratch.mkdir()
+    monkeypatch.setattr(tempfile, 'tempdir', str(scratch))
     temp = TempFiles()
     copy = common_options(_settings(cookie_file), temp)['cookiefile']
     assert os.path.isfile(copy)
     temp.close()
     assert not os.path.exists(copy)
-    assert not glob.glob(os.path.join(tempfile.gettempdir(), 'umd-cookies-*'))
+    assert not glob.glob(str(scratch / 'umd-cookies-*'))
 
 
 def test_cookie_file_without_cleanup_is_refused(cookie_file):
