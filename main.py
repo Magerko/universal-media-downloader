@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import QSettings
 from app.main_window import MainWindow
-from app.translation import Translator
+from app.translation import Translator, system_language
 from app.theme_manager import ThemeManager
 from app import paths
 
@@ -43,7 +43,7 @@ def main():
         settings = QSettings('Magerko', 'UniversalMediaDownloader')
 
         translator = Translator()
-        saved_language = settings.value('language', 'ru')
+        saved_language = settings.value('language', '') or system_language()
         translator.set_language(saved_language)
 
         icon_path = paths.resource_path('assets', 'icon.png')

@@ -18,7 +18,7 @@ from .about_tab import AboutTab
 from .history_tab import HistoryTab
 from .download_item_widget import DownloadItemWidget
 from .download_manager import DownloadManager
-from .translation import Translator
+from .translation import Translator, LANGUAGES, system_language
 from .theme_manager import ThemeManager
 from .trim_dialog import TrimDialog
 from .format_dialog import FormatDialog
@@ -166,10 +166,10 @@ class MainWindow(QMainWindow):
 
         self.language_combo = QComboBox()
         self.language_combo.setObjectName('LanguageCombo')
-        self.language_combo.addItems(['English', 'Русский', 'Українська'])
-        saved_language = self.settings.value('language', 'ru')
-        language_map = {'en': 0, 'ru': 1, 'uk': 2}
-        self.language_combo.setCurrentIndex(language_map.get(saved_language, 1))
+        for code, name in LANGUAGES:
+            self.language_combo.addItem(name, code)
+        saved_language = self.settings.value('language', '') or system_language()
+        self.language_combo.setCurrentIndex(max(0, self.language_combo.findData(saved_language)))
         nav_layout.addWidget(self.language_combo)
 
         self.quick_theme_combo = QComboBox()
@@ -434,18 +434,12 @@ class MainWindow(QMainWindow):
         self.recent_label.setText(self.translator.translate('recent', 'Recent') + ':')
         self.btn_clear_recent.setToolTip(self.translator.translate('clear_history'))
 
-        self.language_combo.blockSignals(True)
-        self.language_combo.setItemText(0, 'English')
-        self.language_combo.setItemText(1, 'Русский')
-        self.language_combo.setItemText(2, 'Українська')
-        self.language_combo.blockSignals(False)
         self.settings_page.update_translations()
         self.history_page.update_translations()
         self.about_page.update_translations()
 
     def on_language_change(self, index):
-        language_map = {0: 'en', 1: 'ru', 2: 'uk'}
-        selected_lang = language_map.get(index, 'ru')
+        selected_lang = self.language_combo.itemData(index) or 'en'
         self.translator.set_language(selected_lang)
         self.settings.setValue('language', selected_lang)
         self.settings.sync()
