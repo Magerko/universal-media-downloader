@@ -5,7 +5,7 @@ import platform
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QHBoxLayout,
                              QPushButton, QFileDialog, QCheckBox, QComboBox,
                              QGridLayout, QFormLayout, QGroupBox, QSpinBox, QRadioButton, QWidget as QtWidget,
-                             QAbstractSpinBox, QMessageBox)
+                             QAbstractSpinBox, QMessageBox, QLineEdit)
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap
 from .translation import Translator
@@ -149,6 +149,21 @@ class SettingsTab(QWidget):
         group_box.setProperty("title_key", "network_settings")
         group_box.setObjectName('SettingsGroup')
         v_layout = QVBoxLayout(group_box)
+
+        proxy_row = QHBoxLayout()
+        self.proxy_label = QLabel()
+        self.proxy_label.setProperty("text_key", "proxy_label")
+        self.proxy_input = QLineEdit()
+        self.proxy_input.setPlaceholderText('socks5://127.0.0.1:1080')
+        proxy_row.addWidget(self.proxy_label)
+        proxy_row.addWidget(self.proxy_input, 1)
+        v_layout.addLayout(proxy_row)
+
+        self.proxy_hint = QLabel()
+        self.proxy_hint.setObjectName('HintLabel')
+        self.proxy_hint.setProperty("text_key", "proxy_hint")
+        self.proxy_hint.setWordWrap(True)
+        v_layout.addWidget(self.proxy_hint)
 
         self.ssl_checkbox = QCheckBox()
         self.ssl_checkbox.setProperty("text_key", "ignore_ssl_errors")
@@ -306,6 +321,8 @@ class SettingsTab(QWidget):
         self.container_combo.currentIndexChanged.connect(self.on_setting_changed)
         self.container_combo.currentIndexChanged.connect(self.update_container_hint)
         self.ssl_checkbox.toggled.connect(self.on_ssl_toggled)
+        # Not textChanged: that would rewrite the settings on every keystroke.
+        self.proxy_input.editingFinished.connect(self.on_setting_changed)
         self.subtitles_checkbox.stateChanged.connect(self.on_setting_changed)
         self.cookies_checkbox.stateChanged.connect(self.on_setting_changed)
         self.rb_cookie_file.toggled.connect(self.on_setting_changed)
@@ -320,6 +337,7 @@ class SettingsTab(QWidget):
         self.save_path_btn.clicked.disconnect()
         self.container_combo.currentIndexChanged.disconnect()
         self.ssl_checkbox.toggled.disconnect()
+        self.proxy_input.editingFinished.disconnect()
         self.subtitles_checkbox.stateChanged.disconnect()
         self.cookies_checkbox.stateChanged.disconnect()
         self.rb_cookie_file.toggled.disconnect()
@@ -405,6 +423,7 @@ class SettingsTab(QWidget):
         self.update_container_hint()
 
         self.ssl_checkbox.setChecked(self.settings.value('ignore_ssl_errors', False, type=bool))
+        self.proxy_input.setText(self.settings.value('proxy_url', '', type=str))
         self.subtitles_checkbox.setChecked(self.settings.value('subtitles_enabled', False, type=bool))
         self.cookies_checkbox.setChecked(self.settings.value('use_cookies', False, type=bool))
 
@@ -442,6 +461,7 @@ class SettingsTab(QWidget):
 
         self.settings.setValue('video_container_policy', self.container_combo.currentData())
         self.settings.setValue('ignore_ssl_errors', self.ssl_checkbox.isChecked())
+        self.settings.setValue('proxy_url', self.proxy_input.text().strip())
         self.settings.setValue('subtitles_enabled', self.subtitles_checkbox.isChecked())
         self.settings.setValue('use_cookies', self.cookies_checkbox.isChecked())
 

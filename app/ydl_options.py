@@ -34,4 +34,9 @@ def common_options(settings) -> dict:
     # which silently lets anyone on the network read or alter the traffic.
     if settings.value('ignore_ssl_errors', False, type=bool):
         opts['nocheckcertificate'] = True
+    # An empty value must stay unset: yt-dlp reads proxy='' as "go direct" and
+    # would then ignore the system proxy settings.
+    proxy = str(settings.value('proxy_url', '') or '').strip()
+    if proxy:
+        opts['proxy'] = proxy
     return opts
