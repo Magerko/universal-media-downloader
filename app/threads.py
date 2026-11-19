@@ -16,7 +16,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .paths import default_download_dir
-from .ydl_options import common_options, download_options
+from .ydl_options import common_options, download_options, subtitle_options
 
 logger = logging.getLogger(__name__)
 
@@ -332,7 +332,8 @@ class DownloadWorker(QRunnable):
         скачивалась без единой ошибки. Ссылки берутся заново при каждой
         попытке, поэтому повтор обычно и решает дело.
         """
-        for attempt in range(1, attempts + 1):
+        attempt = 1
+        while True:
             try:
                 ydl.download([self.task.url])
                 return
@@ -340,6 +341,14 @@ class DownloadWorker(QRunnable):
                 raise
             except Exception as error:
                 text = str(error)
+                if ydl.params.get('writesubtitles') and self._is_subtitle_error(text):
+                    # Subtitles are a bonus: a site with an odd subtitle format
+                    # (VK, yt-dlp#17321) must not cost the user the video.
+                    logger.warning('Subtitles failed (%s), retrying without them', text[:200])
+                    ydl.params['writesubtitles'] = False
+                    self.task.warning_message = self.translator.translate('subtitles_skipped_warning')
+                    self.task.update_progress(2, self.translator.translate('subtitles_skipped_progress'))
+                    continue
                 transient = '403' in text or 'Forbidden' in text or 'timed out' in text
                 if not transient or attempt == attempts:
                     raise
@@ -349,6 +358,16 @@ class DownloadWorker(QRunnable):
                 self.task.update_progress(
                     2, f'Сервер отказал, повтор {attempt + 1} из {attempts}...')
                 time.sleep(3 * attempt)
+                attempt += 1
+
+    # yt-dlp reports a subtitle it cannot save as a plain download error, with
+    # no dedicated exception class to catch.
+    _SUBTITLE_ERROR_MARKERS = ('subtitle', 'unsafe file extension', 'extracted extension')
+
+    @classmethod
+    def _is_subtitle_error(cls, message):
+        lowered = message.lower()
+        return any(marker in lowered for marker in cls._SUBTITLE_ERROR_MARKERS)
 
     def _cut_clip(self, path):
         """Вырезает выбранный отрезок из уже скачанного файла.
@@ -637,9 +656,7 @@ class DownloadWorker(QRunnable):
             else:
                 ydl_opts['format'] = chosen_format
                 ydl_opts['postprocessors'] = self._video_postprocessors()
-            if self.settings.value('subtitles_enabled', False, type=bool):
-                ydl_opts['writesubtitles'] = True
-                ydl_opts['subtitleslangs'] = ['en', 'ru', 'uk']
+            ydl_opts.update(subtitle_options(self.settings))
             # Настоящий путь к готовому файлу приходит из post_hooks: yt-dlp
             # зовёт их последними, уже после всей постобработки, и передаёт
             # info_dict['filepath']. Раньше имя предсказывалось заранее —

@@ -4,6 +4,7 @@ Kept free of Qt so it can be tested with a plain stand-in for QSettings.
 """
 import logging
 import os
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -57,3 +58,28 @@ def download_options(settings) -> dict:
     if limit:
         opts['ratelimit'] = limit
     return opts
+
+
+DEFAULT_SUBTITLE_LANGS = 'en,ru,uk'
+
+
+def parse_subtitle_langs(text) -> list:
+    """Language codes from a free-form "en, ru;uk" string, in order, no repeats.
+
+    An empty or missing value falls back to the defaults so that switching
+    subtitles on never results in an empty language list.
+    """
+    seen = []
+    for code in re.split(r'[,;\s]+', str(text or '')):
+        if code and code not in seen:
+            seen.append(code)
+    if not seen:
+        return parse_subtitle_langs(DEFAULT_SUBTITLE_LANGS)
+    return seen
+
+
+def subtitle_options(settings) -> dict:
+    if not settings.value('subtitles_enabled', False, type=bool):
+        return {}
+    langs = parse_subtitle_langs(settings.value('subtitle_langs', DEFAULT_SUBTITLE_LANGS))
+    return {'writesubtitles': True, 'subtitleslangs': langs}

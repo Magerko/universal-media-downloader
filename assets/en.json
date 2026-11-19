@@ -153,5 +153,9 @@
     "proxy_hint": "Address like http://host:port or socks5://host:port. Leave empty to use the system settings. Applies to new downloads.",
     "speed_limit": "Speed limit",
     "speed_unlimited": "No limit",
-    "speed_limit_hint": "Applies to each download separately: with several parallel downloads the total speed can be higher. Applies to new downloads."
+    "speed_limit_hint": "Applies to each download separately: with several parallel downloads the total speed can be higher. Applies to new downloads.",
+    "subtitle_langs": "Subtitle languages",
+    "subtitle_langs_hint": "Language codes separated by commas, e.g. en, ru, uk, fr, es. Only the ones the video actually has are saved.",
+    "subtitles_skipped_warning": "subtitles skipped: the site's subtitle format could not be saved",
+    "subtitles_skipped_progress": "Subtitles failed, downloading the video without them..."
 }

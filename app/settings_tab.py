@@ -11,6 +11,7 @@ from PyQt6.QtGui import QPixmap
 from .translation import Translator
 from .theme_manager import ThemeManager
 from . import paths
+from .ydl_options import DEFAULT_SUBTITLE_LANGS, parse_subtitle_langs
 
 logger = logging.getLogger(__name__)
 
@@ -234,6 +235,24 @@ class SettingsTab(QWidget):
         self.subtitles_checkbox.setProperty("text_key", "download_subtitles")
         v_layout.addWidget(self.subtitles_checkbox)
 
+        subs_row = QHBoxLayout()
+        subs_row.setContentsMargins(20, 0, 0, 0)
+        self.subtitle_langs_label = QLabel()
+        self.subtitle_langs_label.setProperty("text_key", "subtitle_langs")
+        self.subtitle_langs_input = QLineEdit()
+        self.subtitle_langs_input.setPlaceholderText(DEFAULT_SUBTITLE_LANGS)
+        subs_row.addWidget(self.subtitle_langs_label)
+        subs_row.addWidget(self.subtitle_langs_input, 1)
+        self.subtitle_langs_row = QWidget()
+        self.subtitle_langs_row.setLayout(subs_row)
+        v_layout.addWidget(self.subtitle_langs_row)
+
+        self.subtitle_langs_hint = QLabel()
+        self.subtitle_langs_hint.setObjectName('HintLabel')
+        self.subtitle_langs_hint.setProperty("text_key", "subtitle_langs_hint")
+        self.subtitle_langs_hint.setWordWrap(True)
+        v_layout.addWidget(self.subtitle_langs_hint)
+
         self.cookies_checkbox = QCheckBox()
         self.cookies_checkbox.setProperty("text_key", "use_cookies")
         v_layout.addWidget(self.cookies_checkbox)
@@ -342,6 +361,7 @@ class SettingsTab(QWidget):
         self.ssl_checkbox.toggled.connect(self.on_ssl_toggled)
         # Not textChanged: that would rewrite the settings on every keystroke.
         self.proxy_input.editingFinished.connect(self.on_setting_changed)
+        self.subtitle_langs_input.editingFinished.connect(self.on_setting_changed)
         self.speed_spin.editingFinished.connect(self.on_setting_changed)
         self.subtitles_checkbox.stateChanged.connect(self.on_setting_changed)
         self.cookies_checkbox.stateChanged.connect(self.on_setting_changed)
@@ -358,6 +378,7 @@ class SettingsTab(QWidget):
         self.container_combo.currentIndexChanged.disconnect()
         self.ssl_checkbox.toggled.disconnect()
         self.proxy_input.editingFinished.disconnect()
+        self.subtitle_langs_input.editingFinished.disconnect()
         self.speed_spin.editingFinished.disconnect()
         self.subtitles_checkbox.stateChanged.disconnect()
         self.cookies_checkbox.stateChanged.disconnect()
@@ -446,6 +467,8 @@ class SettingsTab(QWidget):
 
         self.ssl_checkbox.setChecked(self.settings.value('ignore_ssl_errors', False, type=bool))
         self.proxy_input.setText(self.settings.value('proxy_url', '', type=str))
+        self.subtitle_langs_input.setText(
+            self.settings.value('subtitle_langs', DEFAULT_SUBTITLE_LANGS, type=str))
         self.speed_spin.setValue(self.settings.value('speed_limit_kbps', 0, type=int))
         self.subtitles_checkbox.setChecked(self.settings.value('subtitles_enabled', False, type=bool))
         self.cookies_checkbox.setChecked(self.settings.value('use_cookies', False, type=bool))
@@ -468,6 +491,7 @@ class SettingsTab(QWidget):
             self.cookie_browser_combo.setCurrentIndex(0)
 
         self.update_cookie_widgets_state()
+        self.update_subtitle_widgets_state()
 
         for platform, combo in self.quality_combos.items():
             key = f"quality_{platform.lower().replace(' ', '_').replace('(', '').replace(')', '')}"
@@ -485,6 +509,9 @@ class SettingsTab(QWidget):
         self.settings.setValue('video_container_policy', self.container_combo.currentData())
         self.settings.setValue('ignore_ssl_errors', self.ssl_checkbox.isChecked())
         self.settings.setValue('proxy_url', self.proxy_input.text().strip())
+        self.settings.setValue(
+            'subtitle_langs',
+            ', '.join(parse_subtitle_langs(self.subtitle_langs_input.text())))
         self.settings.setValue('speed_limit_kbps', self.speed_spin.value())
         self.settings.setValue('subtitles_enabled', self.subtitles_checkbox.isChecked())
         self.settings.setValue('use_cookies', self.cookies_checkbox.isChecked())
@@ -504,6 +531,7 @@ class SettingsTab(QWidget):
 
         self.settings.sync()
         self.update_cookie_widgets_state()
+        self.update_subtitle_widgets_state()
 
         if self.sender() == self.theme_combo:
             ThemeManager(self.settings).apply_theme()
@@ -531,6 +559,11 @@ class SettingsTab(QWidget):
         # Цена каждого варианта из названия не видна — поясняем строкой ниже.
         policy = self.container_combo.currentData() or 'remux'
         self.container_hint.setText(self.translator.translate(f'container_hint_{policy}'))
+
+    def update_subtitle_widgets_state(self):
+        enabled = self.subtitles_checkbox.isChecked()
+        self.subtitle_langs_row.setEnabled(enabled)
+        self.subtitle_langs_hint.setEnabled(enabled)
 
     def update_cookie_widgets_state(self):
         use_cookies = self.cookies_checkbox.isChecked()

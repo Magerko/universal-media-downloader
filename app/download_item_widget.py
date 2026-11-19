@@ -277,7 +277,9 @@ class DownloadItemWidget(QWidget):
             DownloadTask.Status.FETCHING_INFO: self.translator.translate('status_fetching_info'),
             DownloadTask.Status.DOWNLOADING: self.translator.translate('status_downloading'),
             DownloadTask.Status.PROCESSING: self.translator.translate('status_processing'),
-            DownloadTask.Status.COMPLETED: f"{self.translator.translate('status_completed')} ✓",
+            DownloadTask.Status.COMPLETED: (
+                f"{self.translator.translate('status_completed')} ✓"
+                + (f"  ·  {self.task.warning_message}" if self.task.warning_message else '')),
             DownloadTask.Status.ERROR: f"{self.translator.translate('status_error')}: {self.task.error_message}",
             DownloadTask.Status.STOPPED: self.translator.translate('status_stopped'),
         }
