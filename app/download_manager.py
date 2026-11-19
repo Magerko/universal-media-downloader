@@ -1,7 +1,7 @@
 import logging
 import re
 from PyQt6.QtCore import QObject, pyqtSignal
-from .threads import InfoWorker, DownloadWorker, ThumbnailWorker
+from .threads import InfoWorker, DownloadWorker, ThumbnailWorker, is_certificate_error
 from .download_task import DownloadTask
 from .logutil import safe_url, scrub
 
@@ -125,7 +125,10 @@ class DownloadManager(QObject):
         self.playlist_found.emit(task, info.get('title') or '', urls)
 
     def on_info_error(self, task, error):
-        task.set_error(self.translator.translate('error_getting_info'))
+        message = self.translator.translate('error_getting_info')
+        if is_certificate_error(error):
+            message = f"{message}\n\n{self.translator.translate('cert_error_hint')}"
+        task.set_error(message)
         logger.error(f"Error fetching info for {safe_url(task.url)}: {scrub(error)}")
         self._update_summary()
 

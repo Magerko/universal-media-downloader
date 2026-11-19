@@ -199,5 +199,8 @@
     "update_check_failed": "No se pudo buscar actualizaciones. Compruebe su conexión a Internet e inténtelo de nuevo.",
     "retry_failed": "Reintentar todos los fallidos",
     "subtitles_skipped_format": "subtítulos omitidos: no se pudo guardar el formato de subtítulos del sitio",
-    "subtitles_skipped_failed": "subtítulos omitidos: no se pudieron descargar"
+    "subtitles_skipped_failed": "subtítulos omitidos: no se pudieron descargar",
+    "use_system_certs": "Confiar en el almacén de certificados del sistema",
+    "use_system_certs_hint": "Usa los certificados en los que confía su sistema operativo en lugar de la lista incluida. Es necesario cuando un antivirus o un proxy de empresa inspecciona el tráfico HTTPS. Se aplica a las nuevas descargas.",
+    "cert_error_hint": "No se pudo verificar el certificado de seguridad del sitio. Suele deberse a un antivirus con análisis HTTPS o a un proxy de empresa. Active «Confiar en el almacén de certificados del sistema» en Ajustes > Red, o desactive el análisis HTTPS del antivirus."
 }

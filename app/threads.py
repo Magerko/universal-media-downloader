@@ -136,6 +136,11 @@ class InfoWorker(QRunnable):
             temp.close()
 
 
+def is_certificate_error(message):
+    lowered = str(message).lower()
+    return 'certificate_verify_failed' in lowered or 'certificate verify failed' in lowered
+
+
 THUMBNAIL_MAX_BYTES = 5 * 1024 * 1024
 THUMBNAIL_DEADLINE = 20.0
 
@@ -599,12 +604,18 @@ class DownloadWorker(QRunnable):
         'player response', 'unable to extract',
     )
 
+    @staticmethod
+    def is_certificate_error(message):
+        return is_certificate_error(message)
+
     def _explain_error(self, message):
         """Дополняет ошибку подсказкой про Deno, если она про JS.
 
         Сообщения yt-dlp вроде «Signature extraction failed» сами по себе
         ничего не объясняют.
         """
+        if is_certificate_error(message):
+            return f"{message}\n\n{self.translator.translate('cert_error_hint')}"
         lowered = message.lower()
         looks_like_js = any(marker in lowered for marker in self._JS_FAILURE_MARKERS)
         if not looks_like_js or 'youtube' not in (self.task.platform or '').lower():

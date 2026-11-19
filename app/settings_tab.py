@@ -1,6 +1,7 @@
 import os
 import logging
 import subprocess
+import sys
 import platform
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QHBoxLayout,
                              QPushButton, QFileDialog, QCheckBox, QComboBox,
@@ -186,6 +187,16 @@ class SettingsTab(QWidget):
         self.speed_hint.setWordWrap(True)
         v_layout.addWidget(self.speed_hint)
 
+        self.system_certs_checkbox = QCheckBox()
+        self.system_certs_checkbox.setProperty("text_key", "use_system_certs")
+        v_layout.addWidget(self.system_certs_checkbox)
+
+        self.system_certs_hint = QLabel()
+        self.system_certs_hint.setObjectName('HintLabel')
+        self.system_certs_hint.setProperty("text_key", "use_system_certs_hint")
+        self.system_certs_hint.setWordWrap(True)
+        v_layout.addWidget(self.system_certs_hint)
+
         self.ssl_checkbox = QCheckBox()
         self.ssl_checkbox.setProperty("text_key", "ignore_ssl_errors")
         v_layout.addWidget(self.ssl_checkbox)
@@ -360,6 +371,7 @@ class SettingsTab(QWidget):
         self.container_combo.currentIndexChanged.connect(self.on_setting_changed)
         self.container_combo.currentIndexChanged.connect(self.update_container_hint)
         self.ssl_checkbox.toggled.connect(self.on_ssl_toggled)
+        self.system_certs_checkbox.stateChanged.connect(self.on_setting_changed)
         # Not textChanged: that would rewrite the settings on every keystroke.
         self.proxy_input.editingFinished.connect(self.on_setting_changed)
         self.subtitle_langs_input.editingFinished.connect(self.on_setting_changed)
@@ -378,6 +390,7 @@ class SettingsTab(QWidget):
         self.save_path_btn.clicked.disconnect()
         self.container_combo.currentIndexChanged.disconnect()
         self.ssl_checkbox.toggled.disconnect()
+        self.system_certs_checkbox.stateChanged.disconnect()
         self.proxy_input.editingFinished.disconnect()
         self.subtitle_langs_input.editingFinished.disconnect()
         self.speed_spin.editingFinished.disconnect()
@@ -467,6 +480,8 @@ class SettingsTab(QWidget):
         self.update_container_hint()
 
         self.ssl_checkbox.setChecked(self.settings.value('ignore_ssl_errors', False, type=bool))
+        self.system_certs_checkbox.setChecked(
+            self.settings.value('use_system_certs', sys.platform == 'win32', type=bool))
         self.proxy_input.setText(self.settings.value('proxy_url', '', type=str))
         self.subtitle_langs_input.setText(
             self.settings.value('subtitle_langs', DEFAULT_SUBTITLE_LANGS, type=str))
@@ -509,6 +524,7 @@ class SettingsTab(QWidget):
 
         self.settings.setValue('video_container_policy', self.container_combo.currentData())
         self.settings.setValue('ignore_ssl_errors', self.ssl_checkbox.isChecked())
+        self.settings.setValue('use_system_certs', self.system_certs_checkbox.isChecked())
         self.settings.setValue('proxy_url', self.proxy_input.text().strip())
         self.settings.setValue(
             'subtitle_langs',

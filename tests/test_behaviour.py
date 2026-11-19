@@ -158,3 +158,31 @@ def test_a_broken_history_file_is_kept_aside(qapp):
         history.add_entry('u', 't', 'p', 'completed')
         with open(path + '.bad', encoding='utf-8') as f:
             assert f.read() == '{"truncated": '
+
+
+def test_system_certificate_store_option(monkeypatch):
+    import sys as _sys
+    monkeypatch.setattr(_sys, 'platform', 'win32')
+    assert common_options(FakeSettings())['compat_opts'] == ['no-certifi']
+    assert 'compat_opts' not in common_options(FakeSettings(use_system_certs=False))
+    monkeypatch.setattr(_sys, 'platform', 'linux')
+    assert 'compat_opts' not in common_options(FakeSettings())
+    assert common_options(FakeSettings(use_system_certs=True))['compat_opts'] == ['no-certifi']
+
+
+def test_certificate_errors_get_a_hint(qapp):
+    from app.threads import is_certificate_error
+    error = '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate'
+    assert is_certificate_error(error)
+    assert not is_certificate_error('HTTP Error 404')
+    worker, task = _worker()
+    task.platform = 'Generic'
+    assert 'Trust the system certificate store' in worker._explain_error(error)
+    assert worker._explain_error('HTTP Error 404') == 'HTTP Error 404'
+
+
+def test_certificate_error_while_fetching_info_is_explained(qapp):
+    manager = DownloadManager(FakeSettings(), None, QThreadPool(), StubTranslator('en'))
+    task = T('u')
+    manager.on_info_error(task, 'CERTIFICATE_VERIFY_FAILED')
+    assert 'system certificate store' in task.error_message

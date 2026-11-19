@@ -199,5 +199,8 @@
     "update_check_failed": "无法检查更新。请检查网络连接后重试。",
     "retry_failed": "重试所有失败项",
     "subtitles_skipped_format": "已跳过字幕：无法保存该网站的字幕格式",
-    "subtitles_skipped_failed": "已跳过字幕：无法下载字幕"
+    "subtitles_skipped_failed": "已跳过字幕：无法下载字幕",
+    "use_system_certs": "信任系统证书库",
+    "use_system_certs_hint": "使用操作系统信任的证书，而不是内置的证书列表。当杀毒软件或公司代理检查 HTTPS 流量时需要开启。对新的下载生效。",
+    "cert_error_hint": "无法验证网站的安全证书。这通常由带 HTTPS 扫描的杀毒软件或公司代理引起。请在“设置 > 网络”中开启“信任系统证书库”，或在杀毒软件中关闭 HTTPS 扫描。"
 }

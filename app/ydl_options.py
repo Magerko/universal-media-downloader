@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import shutil
+import sys
 import tempfile
 import threading
 
@@ -83,6 +84,12 @@ def common_options(settings, temp: TempFiles = None) -> dict:
         'remote_components': {'ejs:github': True},
     }
     opts.update(cookie_options(settings, temp))
+    # yt-dlp trusts its bundled certifi list by default, which a company proxy
+    # or an antivirus that inspects HTTPS does not sign for. "no-certifi" is a
+    # documented yt-dlp compat option that switches to the system store (the
+    # Windows one on Windows) while still verifying every certificate.
+    if settings.value('use_system_certs', sys.platform == 'win32', type=bool):
+        opts['compat_opts'] = ['no-certifi']
     # Off unless the user asks: it used to be forced on for every request,
     # which silently lets anyone on the network read or alter the traffic.
     if settings.value('ignore_ssl_errors', False, type=bool):
