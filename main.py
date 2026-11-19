@@ -2,6 +2,7 @@ import sys
 import logging
 import traceback
 import os
+from logging.handlers import RotatingFileHandler
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import QSettings
@@ -17,12 +18,13 @@ def setup_logging():
     # here, before QApplication exists, so the user would see nothing at all.
     log_dir = paths.logs_dir()
     log_file = os.path.join(log_dir, 'app.log')
+    # A rotating file keeps app.log from growing without bound, and INFO keeps
+    # yt-dlp and urllib3 chatter out of it; UMD_DEBUG=1 brings DEBUG back.
+    handler = RotatingFileHandler(log_file, maxBytes=1_000_000, backupCount=3, encoding='utf-8')
+    handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(name)s - %(message)s'))
     logging.basicConfig(
-        filename=log_file,
-        filemode='a',
-        format='%(asctime)s - %(levelname)s - %(name)s - %(message)s',
-        level=logging.DEBUG,
-        encoding='utf-8'
+        handlers=[handler],
+        level=logging.DEBUG if os.environ.get('UMD_DEBUG') == '1' else logging.INFO,
     )
 
 
