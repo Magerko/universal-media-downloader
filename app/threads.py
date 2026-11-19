@@ -334,36 +334,15 @@ class DownloadWorker(QRunnable):
     def _strip_audio_copy(self, in_path, out_path):
         self._require_ffmpeg()
         cmd = [
-            self.ffmpeg_path, '-y', '-i', in_path,
+            self.ffmpeg_path, '-y', '-hide_banner', '-loglevel', 'error', '-i', in_path,
             '-map', '0:v', '-c:v', 'copy', '-an', out_path
         ]
-        # Понижаем приоритет процесса на Windows для предотвращения лагов.
-        # CREATE_NO_WINDOW нужен отдельно: без него в оконной сборке на каждый
-        # вызов ffmpeg мигает консоль.
-        creation_flags = 0
-        if sys.platform == 'win32':
-            creation_flags = 0x00004000 | subprocess.CREATE_NO_WINDOW  # BELOW_NORMAL_PRIORITY_CLASS
-        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   stdin=subprocess.DEVNULL,
-                                   creationflags=creation_flags)
-
-        # Обновляем прогресс во время обработки
-        self.task.update_progress(99, self.translator.translate('progress_removing_audio'))
-
-        # Ждем завершения с периодической проверкой отмены
-        while process.poll() is None:
-            if self.task.is_stop_requested() or self._cancel_requested:
-                process.terminate()
-                try:
-                    process.wait(timeout=2)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                raise yt_dlp.utils.DownloadCancelled("FFmpeg processing cancelled by user.")
-            time.sleep(0.1)
-
-        stdout, stderr = process.communicate()
-        if process.returncode != 0:
-            raise subprocess.CalledProcessError(process.returncode, cmd, stdout, stderr)
+        # The shared runner drains stdout and stderr, polls for cancellation and
+        # lowers the priority. This function used to open both as PIPEs and read
+        # neither until exit, so enough ffmpeg output would block it forever.
+        self._run_ffmpeg_with_progress(
+            cmd, self.translator.translate('progress_removing_audio').rstrip('.'),
+            self._media_duration(in_path), base_pct=98, span_pct=1)
 
     def _strip_audio_reencode(self, in_path, out_path):
         self._require_ffmpeg()
