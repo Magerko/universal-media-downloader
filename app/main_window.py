@@ -17,7 +17,7 @@ from .settings_tab import SettingsTab
 from .about_tab import AboutTab
 from .history_tab import HistoryTab
 from .download_item_widget import DownloadItemWidget
-from .download_manager import DownloadManager
+from .download_manager import DownloadManager, pool_size
 from .download_task import DownloadTask
 from .translation import Translator, LANGUAGES, system_language
 from .theme_manager import ThemeManager
@@ -41,7 +41,7 @@ class MainWindow(QMainWindow):
         # (thumbnail loading, info fetching, and downloads run in parallel)
         parallel_downloads = int(self.settings.value('parallel_downloads', 2))
         # Allow extra threads for thumbnails and info workers
-        self.thread_pool.setMaxThreadCount(max(parallel_downloads + 6, 8))
+        self.thread_pool.setMaxThreadCount(pool_size(parallel_downloads))
         self.download_manager = DownloadManager(self.settings, self.ffmpeg_path, self.thread_pool, self.translator)
         self.update_checker = UpdateChecker(self, self.translator, self.settings, self.thread_pool)
         self.initUI()

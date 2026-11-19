@@ -62,6 +62,20 @@ def cookie_options(settings, temp: TempFiles = None) -> dict:
     return opts
 
 
+def proxy_url(settings) -> str:
+    return str(settings.value('proxy_url', '') or '').strip()
+
+
+def requests_proxies(settings):
+    """The same proxy for plain `requests` calls (thumbnails, update checks).
+
+    None, not an empty dict, when no proxy is set, so the system settings that
+    requests reads from the environment stay in effect.
+    """
+    proxy = proxy_url(settings)
+    return {'http': proxy, 'https': proxy} if proxy else None
+
+
 def common_options(settings, temp: TempFiles = None) -> dict:
     opts = {
         # EJS support for YouTube (requires Deno runtime)
@@ -75,7 +89,7 @@ def common_options(settings, temp: TempFiles = None) -> dict:
         opts['nocheckcertificate'] = True
     # An empty value must stay unset: yt-dlp reads proxy='' as "go direct" and
     # would then ignore the system proxy settings.
-    proxy = str(settings.value('proxy_url', '') or '').strip()
+    proxy = proxy_url(settings)
     if proxy:
         opts['proxy'] = proxy
     return opts

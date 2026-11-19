@@ -10,6 +10,7 @@ from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import QMessageBox
 
 from . import paths
+from .ydl_options import requests_proxies
 from .version import __version__, RELEASES_API, RELEASES_PAGE
 
 logger = logging.getLogger(__name__)
@@ -72,9 +73,13 @@ class UpdateSignals(QObject):
 
 
 class UpdateCheckWorker(QRunnable):
-    def __init__(self):
+    def __init__(self, settings=None):
         super().__init__()
         self.signals = UpdateSignals()
+        self.settings = settings
+
+    def _proxies(self):
+        return requests_proxies(self.settings) if self.settings is not None else None
 
     def run(self):
         try:
@@ -93,6 +98,7 @@ class UpdateCheckWorker(QRunnable):
         response = requests.get(
             'https://pypi.org/pypi/yt-dlp/json',
             timeout=10,
+            proxies=self._proxies(),
             headers={'User-Agent': f'UniversalMediaDownloader/{__version__}'}
         )
         response.raise_for_status()
@@ -111,6 +117,7 @@ class UpdateCheckWorker(QRunnable):
         response = requests.get(
             RELEASES_API,
             timeout=10,
+            proxies=self._proxies(),
             headers={'User-Agent': f'UniversalMediaDownloader/{__version__}',
                      'Accept': 'application/vnd.github+json'}
         )
@@ -181,7 +188,7 @@ class UpdateChecker(QObject):
         something new the user has not skipped. A manual check ignores skips.
         """
         self._silent = silent
-        worker = UpdateCheckWorker()
+        worker = UpdateCheckWorker(self.settings)
         worker.signals.update_available.connect(self._on_update_available)
         worker.signals.app_update_available.connect(self._on_app_update_available)
         worker.signals.no_update_needed.connect(self._on_no_update)

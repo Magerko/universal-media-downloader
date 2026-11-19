@@ -15,7 +15,7 @@ datas = [('assets', 'assets')]
 if os.path.exists('vendor/FFMPEG-LICENSE.txt'):
     datas.append(('vendor/FFMPEG-LICENSE.txt', '.'))
 
-hiddenimports = []
+hiddenimports = ['socks', 'sockshandler']  # SOCKS proxy support in requests
 
 # yt-dlp loads its extractors dynamically, so PyInstaller's import graph sees
 # almost none of them. Without this the app builds fine and then fails to

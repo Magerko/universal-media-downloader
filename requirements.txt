@@ -1,5 +1,6 @@
 PyQt6==6.11.0
 requests==2.34.2
+PySocks>=1.7.1
 packaging==26.2
 
 # Deliberately not pinned: yt-dlp ships fixes for site changes almost daily, so

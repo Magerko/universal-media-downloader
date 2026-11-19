@@ -7,6 +7,16 @@ from .download_task import DownloadTask
 logger = logging.getLogger(__name__)
 
 
+def pool_size(parallel_downloads):
+    """Threads for the shared pool.
+
+    Downloads occupy one thread each for their whole run; info fetches and
+    thumbnails need threads of their own so they are not queued behind them.
+    One formula, used at startup and whenever the setting changes.
+    """
+    return max(int(parallel_downloads) + 6, 8)
+
+
 class DownloadManager(QObject):
     task_added = pyqtSignal(DownloadTask)
     playlist_found = pyqtSignal(DownloadTask, str, list)
@@ -68,13 +78,18 @@ class DownloadManager(QObject):
 
     def load_thumbnail(self, url, task):
         self.active_thumbnail_workers += 1
-        worker = ThumbnailWorker(url, task)
+        worker = ThumbnailWorker(url, task, self.settings)
         worker.signals.thumbnail_loaded.connect(lambda pixmap: self.on_thumbnail_loaded(task, pixmap))
+        worker.signals.finished.connect(lambda: self.on_thumbnail_finished(task))
         self.thread_pool.start(worker)
 
     def on_thumbnail_loaded(self, task, pixmap):
         task.set_thumbnail(pixmap)
-        self.active_thumbnail_workers -= 1
+
+    def on_thumbnail_finished(self, task):
+        # Runs for success and failure alike, so the worker count cannot leak.
+        self.active_thumbnail_workers = max(0, self.active_thumbnail_workers - 1)
+        task.thumbnail_loading = False
         self.process_thumbnail_queue()
 
     def fetch_video_info(self, task):

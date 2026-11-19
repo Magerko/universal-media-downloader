@@ -16,7 +16,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .paths import default_download_dir
-from .ydl_options import TempFiles, common_options, download_options, subtitle_options
+from .ydl_options import (TempFiles, common_options, download_options, requests_proxies,
+                          subtitle_options)
+from .logutil import safe_url
 
 logger = logging.getLogger(__name__)
 
@@ -54,33 +56,38 @@ class ThumbnailCache:
         self._cache = {}
         self._order = []
         self._max_size = max_size
+        # Several thumbnail workers read and write this at once.
+        self._lock = threading.Lock()
 
     def _get_key(self, url):
         return hashlib.md5(url.encode()).hexdigest()
 
     def get(self, url):
         key = self._get_key(url)
-        if key in self._cache:
-            # Move to end (most recently used)
-            self._order.remove(key)
-            self._order.append(key)
-            return self._cache[key]
+        with self._lock:
+            if key in self._cache:
+                # Move to end (most recently used)
+                self._order.remove(key)
+                self._order.append(key)
+                return self._cache[key]
         return None
 
     def set(self, url, pixmap):
         key = self._get_key(url)
-        if key in self._cache:
-            self._order.remove(key)
-        elif len(self._cache) >= self._max_size:
-            # Remove oldest
-            oldest = self._order.pop(0)
-            del self._cache[oldest]
-        self._cache[key] = pixmap
-        self._order.append(key)
+        with self._lock:
+            if key in self._cache:
+                self._order.remove(key)
+            elif len(self._cache) >= self._max_size:
+                # Remove oldest
+                oldest = self._order.pop(0)
+                del self._cache[oldest]
+            self._cache[key] = pixmap
+            self._order.append(key)
 
     def clear(self):
-        self._cache.clear()
-        self._order.clear()
+        with self._lock:
+            self._cache.clear()
+            self._order.clear()
 
 
 # Global thumbnail cache
@@ -129,34 +136,62 @@ class InfoWorker(QRunnable):
             temp.close()
 
 
+THUMBNAIL_MAX_BYTES = 5 * 1024 * 1024
+THUMBNAIL_DEADLINE = 20.0
+
+
 class ThumbnailWorker(QRunnable):
-    def __init__(self, url, task):
+    def __init__(self, url, task, settings=None):
         super().__init__()
         self.url = url
         self.task = task
+        self.settings = settings
         self.signals = WorkerSignals()
 
+    def _download(self):
+        """Fetches the image body, refusing anything large or slow.
+
+        The URL comes from a site's metadata, so neither its size nor its speed
+        can be trusted.
+        """
+        if not self.url.lower().startswith(('http://', 'https://')):
+            raise ValueError('not an http(s) thumbnail URL')
+        proxies = requests_proxies(self.settings) if self.settings is not None else None
+        deadline = time.monotonic() + THUMBNAIL_DEADLINE
+        with get_http_session().get(self.url, timeout=(5, 10), stream=True, proxies=proxies) as response:
+            response.raise_for_status()
+            declared = response.headers.get('Content-Length')
+            if declared and declared.isdigit() and int(declared) > THUMBNAIL_MAX_BYTES:
+                raise ValueError('thumbnail is too large')
+            body = bytearray()
+            for chunk in response.iter_content(chunk_size=65536):
+                body.extend(chunk)
+                if len(body) > THUMBNAIL_MAX_BYTES:
+                    raise ValueError('thumbnail is too large')
+                if time.monotonic() > deadline:
+                    raise TimeoutError('thumbnail download took too long')
+        return bytes(body)
+
     def run(self):
+        # `finished` is emitted on every path: the manager counts running
+        # thumbnail workers by it, and a missed signal used to freeze loading
+        # after five failures.
         try:
-            # Check cache first
             cached = thumbnail_cache.get(self.url)
             if cached is not None:
                 self.signals.thumbnail_loaded.emit(cached)
                 return
 
-            # Use connection-pooled session
-            session = get_http_session()
-            response = session.get(self.url, timeout=10)
-            response.raise_for_status()
             image = QImage()
-            image.loadFromData(response.content)
+            image.loadFromData(self._download())
             if not image.isNull():
                 pixmap = QPixmap.fromImage(image)
-                # Cache the result
                 thumbnail_cache.set(self.url, pixmap)
                 self.signals.thumbnail_loaded.emit(pixmap)
         except Exception as e:
-            logger.debug(f"Failed to load thumbnail from {self.url}: {e}")
+            logger.debug(f"Failed to load thumbnail from {safe_url(self.url)}: {e}")
+        finally:
+            self.signals.finished.emit()
 
 
 class DownloadWorker(QRunnable):

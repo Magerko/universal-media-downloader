@@ -12,6 +12,7 @@ from .translation import Translator
 from .theme_manager import ThemeManager
 from . import paths
 from .ydl_options import DEFAULT_SUBTITLE_LANGS, parse_subtitle_langs
+from .download_manager import pool_size
 
 logger = logging.getLogger(__name__)
 
@@ -504,7 +505,7 @@ class SettingsTab(QWidget):
     def on_setting_changed(self):
         self.settings.setValue('theme', self.theme_combo.currentData())
         self.settings.setValue('parallel_downloads', self.parallel_downloads_spin.value())
-        self.parent_window.thread_pool.setMaxThreadCount(self.parallel_downloads_spin.value())
+        self.parent_window.thread_pool.setMaxThreadCount(pool_size(self.parallel_downloads_spin.value()))
 
         self.settings.setValue('video_container_policy', self.container_combo.currentData())
         self.settings.setValue('ignore_ssl_errors', self.ssl_checkbox.isChecked())
