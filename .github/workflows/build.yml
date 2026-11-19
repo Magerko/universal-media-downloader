@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # Weekly rebuild against whatever yt-dlp is newest on PyPI. It only builds and
+  # tests and keeps the result as an artifact for 14 days: the release step
+  # below runs for v* tags alone, so nothing is ever published from here.
+  schedule:
+    - cron: '17 5 * * 1'
 
 permissions:
   contents: write
@@ -35,7 +40,22 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pyinstaller==6.20.0
+          pip install pyinstaller==6.20.0 pytest
+          python -c "import yt_dlp; print('yt-dlp', yt_dlp.version.__version__)"
+          echo "yt-dlp $(python -c 'import yt_dlp; print(yt_dlp.version.__version__)')" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          $appVersion = python -c "from app.version import __version__; print(__version__)"
+          if ($env:GITHUB_REF_NAME -ne "v$appVersion") {
+            throw "tag $env:GITHUB_REF_NAME does not match app/version.py ($appVersion)"
+          }
+
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
 
       - name: Fetch ffmpeg
         run: |
