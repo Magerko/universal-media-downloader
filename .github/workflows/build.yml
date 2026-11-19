@@ -8,30 +8,42 @@ on:
     branches: [main]
   workflow_dispatch:
   # Weekly rebuild against whatever yt-dlp is newest on PyPI. It only builds and
-  # tests and keeps the result as an artifact for 14 days: the release step
+  # tests and keeps the result as an artifact for 14 days: the release job
   # below runs for v* tags alone, so nothing is ever published from here.
   schedule:
     - cron: '17 5 * * 1'
 
+# Everything runs read-only. Only the release job asks for more, and only on
+# tags, so a pull request or a compromised build step cannot write to the repo.
 permissions:
-  contents: write
+  contents: read
 
 env:
   PYTHON_VERSION: '3.12'
-  FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+  # A dated build instead of "latest", checked against a hash recorded here.
+  # To update: pick a tag at https://github.com/BtbN/FFmpeg-Builds/releases,
+  # download the zip, compute its SHA-256 and compare with checksums.sha256
+  # published next to it, then change all three values together.
+  FFMPEG_TAG: autobuild-2026-11-18-12-39
+  FFMPEG_ZIP: ffmpeg-N-129046-g3a78197c4c-win64-gpl.zip
+  FFMPEG_SHA256: bda4c0e93eb0bb4354345c1615ae3afb38b540d866806b08042ef580dac241af
+  INNO_SETUP_VERSION: '6.7.1'
 
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 45
 
     defaults:
       run:
         shell: pwsh
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -41,15 +53,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pyinstaller==6.20.0 pytest
-          python -c "import yt_dlp; print('yt-dlp', yt_dlp.version.__version__)"
-          echo "yt-dlp $(python -c 'import yt_dlp; print(yt_dlp.version.__version__)')" >> $env:GITHUB_STEP_SUMMARY
+          $ytdlp = python -c "import yt_dlp; print(yt_dlp.version.__version__)"
+          "yt-dlp $ytdlp" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+
+      - name: Read the app version
+        id: version
+        run: |
+          $appVersion = python -c "from app.version import __version__; print(__version__)"
+          "value=$appVersion" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
 
       - name: Tag matches the app version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          $appVersion = python -c "from app.version import __version__; print(__version__)"
-          if ($env:GITHUB_REF_NAME -ne "v$appVersion") {
-            throw "tag $env:GITHUB_REF_NAME does not match app/version.py ($appVersion)"
+          if ($env:GITHUB_REF_NAME -ne "v${{ steps.version.outputs.value }}") {
+            throw "tag $env:GITHUB_REF_NAME does not match app/version.py (${{ steps.version.outputs.value }})"
           }
 
       - name: Tests
@@ -59,8 +76,15 @@ jobs:
 
       - name: Fetch ffmpeg
         run: |
-          Invoke-WebRequest $env:FFMPEG_URL -OutFile ffmpeg.zip
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/$env:FFMPEG_TAG/$env:FFMPEG_ZIP"
+          Invoke-WebRequest $url -OutFile ffmpeg.zip
+          $actual = (Get-FileHash ffmpeg.zip -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne $env:FFMPEG_SHA256) {
+            Remove-Item ffmpeg.zip
+            throw "ffmpeg archive hash mismatch: expected $env:FFMPEG_SHA256, got $actual"
+          }
           Expand-Archive ffmpeg.zip -DestinationPath ffmpeg_dl
+          Remove-Item ffmpeg.zip
           New-Item -ItemType Directory -Force vendor | Out-Null
           # yt-dlp shells out to ffprobe itself, so both binaries are needed.
           foreach ($tool in 'ffmpeg.exe', 'ffprobe.exe') {
@@ -76,7 +100,11 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          foreach ($f in '_internal\ffmpeg.exe', '_internal\ffprobe.exe', '_internal\assets\ru.json') {
+          $required = @('_internal\ffmpeg.exe', '_internal\ffprobe.exe')
+          # Every interface language, not just one: a missing file silently
+          # falls back to English for everyone who picked that language.
+          foreach ($lang in 'en', 'ru', 'uk', 'zh', 'fr', 'es') { $required += "_internal\assets\$lang.json" }
+          foreach ($f in $required) {
             if (-not (Test-Path "dist\UniversalMediaDownloader\$f")) { throw "$f missing from the build" }
           }
           $proc = Start-Process dist\UniversalMediaDownloader\UniversalMediaDownloader.exe -PassThru
@@ -97,33 +125,52 @@ jobs:
 
       - name: Build installer
         run: |
+          # A pinned compiler rather than whatever the runner image happens to carry.
+          choco install innosetup --version=$env:INNO_SETUP_VERSION -y --no-progress --allow-downgrade --force
           $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup 6', 'C:\Program Files\Inno Setup 6' `
             -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $iscc) {
-            choco install innosetup -y --no-progress
-            $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup 6', 'C:\Program Files\Inno Setup 6' `
-              -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          }
           if (-not $iscc) { throw 'Inno Setup compiler not found' }
-          # Tags look like v1.2.3; Inno wants a bare version number.
-          $version = if ($env:GITHUB_REF_NAME -match '^v(\d+\.\d+\.\d+)$') { $Matches[1] } else { '0.0.0' }
-          & $iscc.FullName "/DAppVersion=$version" installer.iss
+          # The version always comes from app/version.py; scheduled and branch
+          # builds used to be stamped 0.0.0.
+          & $iscc.FullName "/DAppVersion=${{ steps.version.outputs.value }}" installer.iss
           Get-ChildItem installer_output
 
-      - uses: actions/upload-artifact@v4
+      - name: Checksums
+        run: |
+          New-Item -ItemType Directory -Force release_files | Out-Null
+          Copy-Item UniversalMediaDownloader-windows-x64.zip release_files\
+          Copy-Item (Get-ChildItem installer_output\*.exe).FullName release_files\
+          $lines = Get-ChildItem release_files -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          }
+          [System.IO.File]::WriteAllLines("$PWD\release_files\SHA256SUMS", $lines)
+          Get-Content release_files\SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: UniversalMediaDownloader-windows-x64
-          path: |
-            UniversalMediaDownloader-windows-x64.zip
-            installer_output/*.exe
+          path: release_files/*
           retention-days: 14
 
+  release:
+    # Publishing is a separate job so that only tag builds ever hold write
+    # access, and it uploads exactly the files the build job produced.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: UniversalMediaDownloader-windows-x64
+          path: release_files
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$env:GITHUB_REF_NAME" `
-            UniversalMediaDownloader-windows-x64.zip (Get-ChildItem installer_output\*.exe).FullName `
-            --title "Universal Media Downloader $env:GITHUB_REF_NAME" `
+          gh release create "$GITHUB_REF_NAME" release_files/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Universal Media Downloader $GITHUB_REF_NAME" \
             --generate-notes
