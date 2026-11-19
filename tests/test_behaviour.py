@@ -131,3 +131,30 @@ def test_history_ids_stay_unique_and_writes_are_deferred(qapp):
         with open(history.history_file, encoding='utf-8') as f:
             assert len(json.load(f)) == 2
         assert os.listdir(directory) == ['history.json']
+
+
+def test_duplicate_ids_from_a_1_0_0_file_are_renumbered(qapp):
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, 'history.json')
+        legacy = [{'id': 3, 'url': 'c'}, {'id': 2, 'url': 'b2'}, {'id': 3, 'url': 'c-old'},
+                  {'id': 2, 'url': 'b'}, {'url': 'no-id'}]
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(legacy, f)
+        history = HistoryManager(directory)
+        ids = [e['id'] for e in history.get_all()]
+        assert len(set(ids)) == len(ids) == 5
+        history.remove_entry(history.get_all()[0]['id'])
+        assert len(history.get_all()) == 4
+
+
+def test_a_broken_history_file_is_kept_aside(qapp):
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, 'history.json')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('{"truncated": ')
+        history = HistoryManager(directory)
+        assert history.get_all() == []
+        assert os.path.exists(path + '.bad')
+        history.add_entry('u', 't', 'p', 'completed')
+        with open(path + '.bad', encoding='utf-8') as f:
+            assert f.read() == '{"truncated": '

@@ -49,13 +49,54 @@ class HistoryManager:
 
     def _load(self):
         """Load history from file."""
+        if not os.path.exists(self.history_file):
+            return
         try:
-            if os.path.exists(self.history_file):
-                with open(self.history_file, 'r', encoding='utf-8') as f:
-                    self._history = json.load(f)
+            with open(self.history_file, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            if not isinstance(data, list):
+                raise ValueError('history.json is not a list')
         except Exception as e:
             logger.error(f"Failed to load history: {e}")
+            self._set_aside_broken_file()
             self._history = []
+            return
+        self._history = [e for e in data if isinstance(e, dict)]
+        if self._renumber_duplicate_ids():
+            self._dirty = True
+            if self.autosave:
+                self.flush()
+
+    def _set_aside_broken_file(self):
+        """Keeps an unreadable history instead of overwriting it with an empty one."""
+        try:
+            os.replace(self.history_file, self.history_file + '.bad')
+        except OSError as e:
+            logger.error(f"Could not set the broken history aside: {e}")
+
+    def _renumber_duplicate_ids(self):
+        """Files written by 1.0.0 reuse ids after deletions; removing by id
+        then deleted several entries at once. The newest entry keeps its id."""
+        seen = set()
+        changed = False
+        # Entries are stored newest first, so walk oldest first to keep the
+        # id of the entry that has had it longest.
+        for entry in reversed(self._history):
+            entry_id = entry.get('id')
+            if isinstance(entry_id, int) and entry_id not in seen:
+                seen.add(entry_id)
+        next_id = max(seen, default=0) + 1
+        seen = set()
+        for entry in reversed(self._history):
+            entry_id = entry.get('id')
+            if isinstance(entry_id, int) and entry_id not in seen:
+                seen.add(entry_id)
+                continue
+            entry['id'] = next_id
+            seen.add(next_id)
+            next_id += 1
+            changed = True
+        return changed
 
     def _save(self):
         """Mark the history changed, and write it now if autosave is on."""
