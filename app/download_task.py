@@ -34,6 +34,9 @@ class DownloadTask(QObject):
         self.error_message = ""
         # Something went wrong but the file was still produced.
         self.warning_message = ""
+        # Set when the info fetch was retried on purpose and the download
+        # should follow it without another click.
+        self.auto_start = False
         self.list_item = None
         self._stop_event = threading.Event()
         self.output_path = ""

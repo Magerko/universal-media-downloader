@@ -26,13 +26,10 @@
     "recent": "最近",
     "empty_hint": "按回车键或点击 ➕ 添加",
     "warning": "警告",
-    "info": "信息",
     "enter_link": "请输入链接。",
     "file_empty_or_invalid": "文件为空或包含无效数据。",
     "error_reading_file": "读取文件出错",
     "error": "错误",
-    "ffmpeg_not_found": "未找到 FFmpeg。请确认它位于 assets/ffmpeg/bin 文件夹中。",
-    "ffmpeg_run_error": "运行 FFmpeg 时出错。请确认可执行文件没有损坏。",
     "completed_cleared": "已清除已完成的下载。",
     "downloads_completed": "所有下载均已完成。",
     "starting_download": "正在开始下载...",
@@ -203,5 +200,10 @@
     "use_system_certs": "信任系统证书库",
     "use_system_certs_hint": "使用操作系统信任的证书，而不是内置的证书列表。当杀毒软件或公司代理检查 HTTPS 流量时需要开启。对新的下载生效。",
     "cert_error_hint": "无法验证网站的安全证书。这通常由带 HTTPS 扫描的杀毒软件或公司代理引起。请在“设置 > 网络”中开启“信任系统证书库”，或在杀毒软件中关闭 HTTPS 扫描。",
-    "already_running": "Universal Media Downloader 已在运行。"
+    "already_running": "Universal Media Downloader 已在运行。",
+    "cookie_browser_none": "无",
+    "update_check_rate_limited": "GitHub 暂时限制了来自你所在网络的请求。请约一小时后重试。",
+    "update_check_not_found": "在 GitHub 上没有找到已发布的版本。",
+    "trim_out_of_range": "所选片段的起点在视频结束之后（时长 {duration}）。请选择更早的起点。",
+    "trim_empty_result": "裁剪生成了空文件。请检查起始和结束时间。"
 }

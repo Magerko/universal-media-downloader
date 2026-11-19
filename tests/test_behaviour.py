@@ -186,3 +186,22 @@ def test_certificate_error_while_fetching_info_is_explained(qapp):
     task = T('u')
     manager.on_info_error(task, 'CERTIFICATE_VERIFY_FAILED')
     assert 'system certificate store' in task.error_message
+
+
+def test_retry_failed_starts_the_download_after_the_info_arrives(qapp):
+    manager = DownloadManager(FakeSettings(), None, QThreadPool(), StubTranslator('en'))
+    started, begun = [], []
+    manager.start_task = started.append
+    manager._begin_downloads = begun.append
+    manager.fetch_video_info = lambda task: None
+    task = T('u')
+    task.set_status(T.Status.ERROR)
+    manager.tasks = [task]
+    manager.retry_failed()
+    assert task.auto_start
+    manager.on_info_fetched(task, {'title': 't', 'id': '1', 'extractor_key': 'Generic'})
+    assert begun == [[task]] and not task.auto_start
+    # An ordinary info fetch does not start anything by itself.
+    plain = T('p')
+    manager.on_info_fetched(plain, {'title': 't', 'id': '2', 'extractor_key': 'Generic'})
+    assert begun == [[task]] and started == []

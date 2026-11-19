@@ -291,7 +291,7 @@ class SettingsTab(QWidget):
 
         self.cookie_browser_combo = QComboBox()
         for browser in self.available_browsers:
-            display_name = browser.capitalize() if browser != 'none' else 'None'
+            display_name = browser.capitalize() if browser != 'none' else ''
             self.cookie_browser_combo.addItem(display_name, browser)
 
         cookies_layout.addWidget(self.rb_cookie_file)
@@ -448,6 +448,9 @@ class SettingsTab(QWidget):
             self.container_combo.setItemText(index, self.translator.translate(key))
         self.update_container_hint()
         self.speed_spin.setSpecialValueText(self.translator.translate('speed_unlimited'))
+        none_index = self.cookie_browser_combo.findData('none')
+        if none_index >= 0:
+            self.cookie_browser_combo.setItemText(none_index, self.translator.translate('cookie_browser_none'))
 
         save_path = self.settings.value('save_path', '')
         if save_path:

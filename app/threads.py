@@ -19,6 +19,7 @@ from .paths import default_download_dir
 from .ydl_options import (TempFiles, common_options, download_options, requests_proxies,
                           subtitle_options)
 from .logutil import safe_url, scrub
+from .timecode import format_timecode
 
 logger = logging.getLogger(__name__)
 
@@ -427,6 +428,13 @@ class DownloadWorker(QRunnable):
         base, ext = os.path.splitext(path)
         out_path = base + '.cut' + ext
 
+        # ffmpeg happily "cuts" past the end and writes an empty file, which
+        # would then be reported as a completed download.
+        total = self._media_duration(path)
+        if total is not None and start >= total - 0.05:
+            raise RuntimeError(self.translator.translate('trim_out_of_range').format(
+                duration=format_timecode(total)))
+
         cmd = [self.ffmpeg_path, '-y', '-ss', f'{start:.3f}']
         if end is not None:
             cmd += ['-to', f'{end:.3f}']
@@ -448,6 +456,11 @@ class DownloadWorker(QRunnable):
                 except Exception:
                     pass
             raise
+
+        if not os.path.isfile(out_path) or os.path.getsize(out_path) == 0:
+            if os.path.exists(out_path):
+                os.remove(out_path)
+            raise RuntimeError(self.translator.translate('trim_empty_result'))
 
         os.replace(out_path, path)
         return path

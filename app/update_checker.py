@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 SKIPPED_YTDLP_KEY = 'skipped_ytdlp_version'
 SKIPPED_APP_KEY = 'skipped_app_version'
+# Reasons passed through check_failed besides a plain error message.
+RATE_LIMITED = 'rate_limited'
+NOT_FOUND = 'not_found'
 
 
 def is_frozen() -> bool:
@@ -123,7 +126,12 @@ class UpdateCheckWorker(QRunnable):
                      'Accept': 'application/vnd.github+json'}
         )
         if response.status_code == 404:
-            self.signals.no_update_needed.emit()
+            # No release is published (or the repository moved): that says
+            # nothing about whether this copy is current.
+            self.signals.check_failed.emit(NOT_FOUND)
+            return
+        if response.status_code in (403, 429):
+            self.signals.check_failed.emit(RATE_LIMITED)
             return
         response.raise_for_status()
         release = release_from_api(response.json())
@@ -279,10 +287,12 @@ class UpdateChecker(QObject):
     def _on_check_failed(self, error):
         logger.warning(f"Update check failed: {error}")
         if not self._silent:
+            key = {RATE_LIMITED: 'update_check_rate_limited',
+                   NOT_FOUND: 'update_check_not_found'}.get(error, 'update_check_failed')
             QMessageBox.warning(
                 self.parent,
                 self.translator.translate('update_failed', 'Update Failed'),
-                self.translator.translate('update_check_failed'))
+                self.translator.translate(key))
 
     def _perform_update(self):
         # Show progress dialog

@@ -26,13 +26,10 @@
     "recent": "Recent",
     "empty_hint": "Press Enter or ➕ to add",
     "warning": "Warning",
-    "info": "Information",
     "enter_link": "Please enter a link.",
     "file_empty_or_invalid": "File is empty or contains invalid data.",
     "error_reading_file": "Error reading file",
     "error": "Error",
-    "ffmpeg_not_found": "FFmpeg not found. Please ensure it is in the assets/ffmpeg/bin folder.",
-    "ffmpeg_run_error": "Error executing FFmpeg. Ensure the executable is not corrupted.",
     "completed_cleared": "Completed downloads cleared.",
     "downloads_completed": "All downloads are complete.",
     "starting_download": "Starting downloads...",
@@ -203,5 +200,10 @@
     "use_system_certs": "Trust the system certificate store",
     "use_system_certs_hint": "Uses the certificates your operating system trusts instead of the bundled list. Needed when an antivirus or a company proxy inspects HTTPS traffic. Applies to new downloads.",
     "cert_error_hint": "The site's security certificate could not be verified. An antivirus with HTTPS scanning or a company proxy usually causes this. Try turning on \"Trust the system certificate store\" in Settings > Network, or turn off HTTPS scanning in your antivirus.",
-    "already_running": "Universal Media Downloader is already running."
+    "already_running": "Universal Media Downloader is already running.",
+    "cookie_browser_none": "None",
+    "update_check_rate_limited": "GitHub is temporarily limiting requests from your network. Try again in about an hour.",
+    "update_check_not_found": "No published releases were found on GitHub.",
+    "trim_out_of_range": "The selected part starts after the end of the video (length {duration}). Choose an earlier start.",
+    "trim_empty_result": "Trimming produced an empty file. Check the start and end times."
 }

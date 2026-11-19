@@ -26,13 +26,10 @@
     "recent": "Récents",
     "empty_hint": "Appuyez sur Entrée ou ➕ pour ajouter",
     "warning": "Avertissement",
-    "info": "Information",
     "enter_link": "Veuillez entrer un lien.",
     "file_empty_or_invalid": "Le fichier est vide ou contient des données invalides.",
     "error_reading_file": "Erreur de lecture du fichier",
     "error": "Erreur",
-    "ffmpeg_not_found": "FFmpeg introuvable. Veuillez vous assurer qu'il se trouve dans le dossier assets/ffmpeg/bin.",
-    "ffmpeg_run_error": "Erreur lors de l'exécution de FFmpeg. Assurez-vous que l'exécutable n'est pas corrompu.",
     "completed_cleared": "Téléchargements terminés effacés.",
     "downloads_completed": "Tous les téléchargements sont terminés.",
     "starting_download": "Démarrage des téléchargements...",
@@ -203,5 +200,10 @@
     "use_system_certs": "Faire confiance au magasin de certificats du système",
     "use_system_certs_hint": "Utilise les certificats auxquels votre système d'exploitation fait confiance au lieu de la liste intégrée. Nécessaire lorsqu'un antivirus ou un proxy d'entreprise inspecte le trafic HTTPS. S'applique aux nouveaux téléchargements.",
     "cert_error_hint": "Le certificat de sécurité du site n'a pas pu être vérifié. La cause est généralement un antivirus avec analyse HTTPS ou un proxy d'entreprise. Activez « Faire confiance au magasin de certificats du système » dans Paramètres > Réseau, ou désactivez l'analyse HTTPS de votre antivirus.",
-    "already_running": "Universal Media Downloader est déjà en cours d'exécution."
+    "already_running": "Universal Media Downloader est déjà en cours d'exécution.",
+    "cookie_browser_none": "Aucun",
+    "update_check_rate_limited": "GitHub limite temporairement les requêtes de votre réseau. Réessayez dans environ une heure.",
+    "update_check_not_found": "Aucune version publiée n'a été trouvée sur GitHub.",
+    "trim_out_of_range": "La partie choisie commence après la fin de la vidéo (durée {duration}). Choisissez un début plus tôt.",
+    "trim_empty_result": "La coupe a produit un fichier vide. Vérifiez les heures de début et de fin."
 }

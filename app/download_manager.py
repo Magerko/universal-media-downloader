@@ -102,6 +102,13 @@ class DownloadManager(QObject):
 
     def on_info_fetched(self, task, info):
         task.update_info(info)
+        if task.auto_start:
+            # "Retry all failed" asked for a download, not just for the info.
+            task.auto_start = False
+            if self.is_downloading_active:
+                self.start_task(task)
+            else:
+                self._begin_downloads([task])
         self._update_summary()
 
     def on_playlist_fetched(self, task, info):
@@ -163,6 +170,7 @@ class DownloadManager(QObject):
         for task in failed:
             task.error_message = ''
             if task.video_id is None:
+                task.auto_start = True
                 task.set_status(DownloadTask.Status.FETCHING_INFO)
                 self.fetch_video_info(task)
             else:

@@ -26,13 +26,10 @@
     "recent": "Reciente",
     "empty_hint": "Presione Enter o ➕ para añadir",
     "warning": "Advertencia",
-    "info": "Información",
     "enter_link": "Por favor, introduzca un enlace.",
     "file_empty_or_invalid": "El archivo está vacío o contiene datos inválidos.",
     "error_reading_file": "Error al leer el archivo",
     "error": "Error",
-    "ffmpeg_not_found": "FFmpeg no encontrado. Por favor, asegúrese de que esté en la carpeta assets/ffmpeg/bin.",
-    "ffmpeg_run_error": "Error al ejecutar FFmpeg. Asegúrese de que el ejecutable no esté dañado.",
     "completed_cleared": "Descargas completadas limpiadas.",
     "downloads_completed": "Todas las descargas han terminado.",
     "starting_download": "Iniciando descargas...",
@@ -203,5 +200,10 @@
     "use_system_certs": "Confiar en el almacén de certificados del sistema",
     "use_system_certs_hint": "Usa los certificados en los que confía su sistema operativo en lugar de la lista incluida. Es necesario cuando un antivirus o un proxy de empresa inspecciona el tráfico HTTPS. Se aplica a las nuevas descargas.",
     "cert_error_hint": "No se pudo verificar el certificado de seguridad del sitio. Suele deberse a un antivirus con análisis HTTPS o a un proxy de empresa. Active «Confiar en el almacén de certificados del sistema» en Ajustes > Red, o desactive el análisis HTTPS del antivirus.",
-    "already_running": "Universal Media Downloader ya se está ejecutando."
+    "already_running": "Universal Media Downloader ya se está ejecutando.",
+    "cookie_browser_none": "Ninguno",
+    "update_check_rate_limited": "GitHub está limitando temporalmente las solicitudes de su red. Inténtelo de nuevo en aproximadamente una hora.",
+    "update_check_not_found": "No se encontraron versiones publicadas en GitHub.",
+    "trim_out_of_range": "La parte seleccionada empieza después del final del video (duración {duration}). Elija un inicio anterior.",
+    "trim_empty_result": "El recorte produjo un archivo vacío. Compruebe las horas de inicio y fin."
 }
