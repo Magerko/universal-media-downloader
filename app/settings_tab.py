@@ -323,7 +323,7 @@ class SettingsTab(QWidget):
             grid_layout.addWidget(combo, row, col * 2 + 1)
 
             col += 1
-            if col > 2:
+            if col > 1:
                 col = 0
                 row += 1
 

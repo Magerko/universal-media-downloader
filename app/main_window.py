@@ -91,6 +91,7 @@ class MainWindow(QMainWindow):
         self.setObjectName('MainWindow')
         self.setWindowTitle(self.translator.translate('app_title'))
         self.resize(1200, 800)
+        self.setMinimumSize(960, 600)
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
@@ -306,12 +307,14 @@ class MainWindow(QMainWindow):
         settings_scroll = QScrollArea()
         settings_scroll.setWidgetResizable(True)
         settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        settings_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         settings_scroll.setWidget(self.settings_page)
         self.page_stack.addWidget(settings_scroll)            # index 2
         self.page_stack.addWidget(self.about_page)            # index 3
 
         self.update_placeholder_visibility()
         self._rebuild_recent_buttons()
+        self._fit_nav_width()
 
         content_layout.addWidget(self.nav_bar)
         content_layout.addWidget(self.page_stack, 1)
@@ -320,8 +323,9 @@ class MainWindow(QMainWindow):
         bottom_bar = QWidget()
         bottom_bar.setObjectName('BottomBar')
         self.action_bar = bottom_bar
-        bottom_bar_layout = QHBoxLayout(bottom_bar)
-        bottom_bar_layout.setContentsMargins(15, 5, 15, 5)
+        bottom_bar_layout = QVBoxLayout(bottom_bar)
+        bottom_bar_layout.setContentsMargins(15, 6, 15, 6)
+        bottom_bar_layout.setSpacing(4)
 
         theme = self.settings.value('theme', 'dark')
         self.download_button = QPushButton(self.translator.translate('download_all'))
@@ -371,17 +375,24 @@ class MainWindow(QMainWindow):
         self.status_label = QLabel(self.translator.translate('waiting'))
         self.status_label.setObjectName('StatusLabel')
 
-        bottom_bar_layout.addWidget(self.download_button)
-        bottom_bar_layout.addWidget(self.stop_button)
-        bottom_bar_layout.addWidget(self.retry_failed_button)
-        bottom_bar_layout.addWidget(self.clear_button)
-        bottom_bar_layout.addWidget(self.threads_label)
-        bottom_bar_layout.addWidget(self.btn_open_save)
-        bottom_bar_layout.addWidget(self.btn_open_logs)
-        bottom_bar_layout.addStretch()
-        bottom_bar_layout.addWidget(self.summary_info)
-        bottom_bar_layout.addSpacing(10)
-        bottom_bar_layout.addWidget(self.status_label)
+        # Buttons wrap onto a second line instead of forcing the window wider
+        # or cutting their captions: translations differ a lot in length.
+        buttons_row = QWidget()
+        buttons_row.setObjectName('ButtonsRow')
+        buttons_row.setStyleSheet('#ButtonsRow { background: transparent; }')
+        buttons_flow = FlowLayout(buttons_row, margin=0, h_spacing=8, v_spacing=6)
+        for button in (self.download_button, self.stop_button, self.retry_failed_button,
+                       self.clear_button, self.btn_open_save, self.btn_open_logs):
+            buttons_flow.addWidget(button)
+        bottom_bar_layout.addWidget(buttons_row)
+
+        status_row = QHBoxLayout()
+        status_row.addWidget(self.threads_label)
+        status_row.addStretch()
+        status_row.addWidget(self.summary_info)
+        status_row.addSpacing(10)
+        status_row.addWidget(self.status_label)
+        bottom_bar_layout.addLayout(status_row)
         main_layout.addWidget(bottom_bar)
 
     def connect_signals(self):
@@ -429,6 +440,7 @@ class MainWindow(QMainWindow):
         self.btn_settings.setText(self.translator.translate('settings'))
         self.btn_history.setText(self.translator.translate('history', 'History'))
         self.btn_about.setText(self.translator.translate('about'))
+        self._fit_nav_width()
         self.btn_add.setToolTip(self.translator.translate('add_link'))
         self.btn_file.setToolTip(self.translator.translate('load_from_file'))
         self.empty_title.setText(
@@ -452,6 +464,16 @@ class MainWindow(QMainWindow):
         self.settings_page.update_translations()
         self.history_page.update_translations()
         self.about_page.update_translations()
+
+    def _fit_nav_width(self):
+        """Sizes the left column to the longest caption in the current language.
+
+        The checked button is set in a heavier weight than the one sizeHint()
+        measures, so a little slack is added; otherwise "Téléchargements" lost
+        its last letter.
+        """
+        widest = max(b.sizeHint().width() for b in self.nav_buttons)
+        self.nav_bar.setMinimumWidth(widest + 20 + 24)
 
     def on_language_change(self, index):
         selected_lang = self.language_combo.itemData(index) or 'en'
