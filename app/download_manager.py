@@ -3,6 +3,7 @@ import re
 from PyQt6.QtCore import QObject, pyqtSignal
 from .threads import InfoWorker, DownloadWorker, ThumbnailWorker
 from .download_task import DownloadTask
+from .logutil import safe_url, scrub
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +126,7 @@ class DownloadManager(QObject):
 
     def on_info_error(self, task, error):
         task.set_error(self.translator.translate('error_getting_info'))
-        logger.error(f"Error fetching info for {task.url}: {error}")
+        logger.error(f"Error fetching info for {safe_url(task.url)}: {scrub(error)}")
         self._update_summary()
 
     def start_all(self):

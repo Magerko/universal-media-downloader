@@ -10,6 +10,7 @@ from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import QMessageBox
 
 from . import paths
+from .logutil import scrub
 from .ydl_options import requests_proxies
 from .version import __version__, RELEASES_API, RELEASES_PAGE
 
@@ -162,7 +163,7 @@ class UpdateWorker(QRunnable):
                 self.signals.update_completed.emit(True, "yt-dlp updated successfully!")
             else:
                 error_msg = result.stderr or result.stdout
-                logger.error(f"yt-dlp update failed: {error_msg}")
+                logger.error(f"yt-dlp update failed: {scrub(error_msg)}")
                 self.signals.update_completed.emit(False, f"Update failed: {error_msg[:200]}")
 
         except subprocess.TimeoutExpired:

@@ -18,7 +18,7 @@ from urllib3.util.retry import Retry
 from .paths import default_download_dir
 from .ydl_options import (TempFiles, common_options, download_options, requests_proxies,
                           subtitle_options)
-from .logutil import safe_url
+from .logutil import safe_url, scrub
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +130,7 @@ class InfoWorker(QRunnable):
                 else:
                     self.signals.info_fetched.emit(info)
         except Exception as e:
-            logger.error(f"InfoWorker error for {self.url}: {e}")
+            logger.error(f"InfoWorker error for {safe_url(self.url)}: {scrub(e)}")
             self.signals.error.emit(str(e))
         finally:
             temp.close()
@@ -397,7 +397,7 @@ class DownloadWorker(QRunnable):
                 if ydl.params.get('writesubtitles') and self._is_subtitle_error(text):
                     # Subtitles are a bonus: a site with an odd subtitle format
                     # (VK, yt-dlp#17321) must not cost the user the video.
-                    logger.warning('Subtitles failed (%s), retrying without them', text[:200])
+                    logger.warning('Subtitles failed (%s), retrying without them', scrub(text)[:200])
                     ydl.params['writesubtitles'] = False
                     # The extension error means the format cannot be saved at all;
                     # anything else means the subtitles could not be fetched.
@@ -411,7 +411,7 @@ class DownloadWorker(QRunnable):
                     raise
                 if self.task.is_stop_requested() or self._cancel_requested:
                     raise
-                logger.warning('Попытка %d не удалась (%s), повторяю', attempt, text[:120])
+                logger.warning('Попытка %d не удалась (%s), повторяю', attempt, scrub(text)[:120])
                 self.task.update_progress(
                     2, self.translator.translate('progress_retry').format(
                         attempt=attempt + 1, attempts=attempts))
@@ -746,26 +746,26 @@ class DownloadWorker(QRunnable):
                         self.task.update_progress(98, self.translator.translate('progress_stripping_audio'))
                         self._force_video_only(final_filepath)
                     except Exception as e:
-                        logger.error(f"Strip-audio failed for {self.task.url}: {e}")
+                        logger.error(f"Strip-audio failed for {safe_url(self.task.url)}: {scrub(e)}")
                         raise
                 elif self.task.has_clip:
                     try:
                         final_filepath = self._cut_clip(final_filepath)
                     except Exception as e:
-                        logger.error(f"Clip cut failed for {self.task.url}: {e}")
+                        logger.error(f"Clip cut failed for {safe_url(self.task.url)}: {scrub(e)}")
                         raise
                 elif self.settings.value('video_container_policy', 'remux', type=str) == 'convert':
                     try:
                         final_filepath = self._convert_to_mp4(final_filepath)
                     except Exception as e:
-                        logger.error(f"Convert to mp4 failed for {self.task.url}: {e}")
+                        logger.error(f"Convert to mp4 failed for {safe_url(self.task.url)}: {scrub(e)}")
                         raise
                 if not self.task.is_stop_requested() and not self._cancel_requested:
                     self.task.set_completed(final_filepath)
         except yt_dlp.utils.DownloadCancelled:
             self.task.set_status(self.task.Status.STOPPED)
         except Exception as e:
-            logger.error(f"DownloadWorker error for {self.task.url}: {traceback.format_exc()}")
+            logger.error(f"DownloadWorker error for {safe_url(self.task.url)}: {scrub(traceback.format_exc())}")
             self.signals.error.emit(self._explain_error(str(e)))
         finally:
             temp.close()
