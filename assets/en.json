@@ -192,5 +192,10 @@
     "deno_title": "Full YouTube quality list",
     "deno_text": "YouTube hands out some formats only to programs that can run its JavaScript. Downloading works without it, but the quality list may lack the high resolutions.\n\nTo get them, install Deno, a small free program. Open PowerShell, paste the line below, then restart the downloader.",
     "deno_found": "Deno is installed - all qualities are available.",
-    "deno_missing": "Deno not found. Downloading works, but the quality list may be shorter."
+    "deno_missing": "Deno not found. Downloading works, but the quality list may be shorter.",
+    "check_updates": "Check for updates",
+    "app_update_message": "A new version of Universal Media Downloader is available.\n\nInstalled: {current}\nLatest: {latest}\n\nEach release ships with the latest yt-dlp, so updating also fixes sites that stopped working.",
+    "app_update_download": "Download",
+    "app_up_to_date": "You have the latest version of the app.",
+    "update_check_failed": "Could not check for updates. Check your internet connection and try again."
 }

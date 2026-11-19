@@ -98,6 +98,14 @@ class AboutTab(QWidget):
 
         layout.addLayout(buttons_layout)
 
+        self.btn_check_updates = QPushButton(self.translator.translate('check_updates'))
+        self.btn_check_updates.setObjectName('SecondaryButton')
+        self.btn_check_updates.clicked.connect(self.on_check_updates_clicked)
+        check_row = QHBoxLayout()
+        check_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        check_row.addWidget(self.btn_check_updates)
+        layout.addLayout(check_row)
+
         # Deno нужен не для скорости, а для полноты списка качеств: без него
         # yt-dlp не может разобрать часть форматов YouTube, и высоких качеств
         # в списке может не оказаться.
@@ -157,6 +165,12 @@ class AboutTab(QWidget):
         self.lbl_desc.setText(self.translator.translate('description'))
         self.btn_telegram.setText(self.translator.translate('Telegram'))
         self.btn_support.setText(self.translator.translate('support_author'))
+        self.btn_check_updates.setText(self.translator.translate('check_updates'))
+
+    def on_check_updates_clicked(self):
+        checker = getattr(self.window(), 'update_checker', None)
+        if checker is not None:
+            checker.check_for_updates(silent=False)
 
     def on_telegram_clicked(self):
         QDesktopServices.openUrl(QUrl(links.TELEGRAM))
