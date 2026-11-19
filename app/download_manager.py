@@ -118,14 +118,43 @@ class DownloadManager(QObject):
         if not tasks_to_start:
             self.status_updated.emit(self.translator.translate('no_links_to_download'))
             return
+        self._begin_downloads(tasks_to_start)
 
+    def _begin_downloads(self, tasks):
         self.is_downloading_active = True
         self.download_started.emit()
         self.status_updated.emit(self.translator.translate('starting_download'))
 
-        for task in tasks_to_start:
+        for task in tasks:
             self.start_task(task)
         self._update_summary()
+
+    def retry_failed(self):
+        """Requeues every task that ended in an error. Returns how many.
+
+        Only those: other waiting tasks are left for the user to start. A task
+        whose info never arrived has nothing to download yet, so its info is
+        fetched again instead.
+        """
+        failed = [t for t in self.tasks if t.status == DownloadTask.Status.ERROR]
+        to_download = []
+        for task in failed:
+            task.error_message = ''
+            if task.video_id is None:
+                task.set_status(DownloadTask.Status.FETCHING_INFO)
+                self.fetch_video_info(task)
+            else:
+                task.set_status(DownloadTask.Status.PENDING)
+                to_download.append(task)
+
+        if to_download:
+            if self.is_downloading_active:
+                for task in to_download:
+                    self.start_task(task)
+            else:
+                self._begin_downloads(to_download)
+        self._update_summary()
+        return len(failed)
 
     def start_task(self, task):
         max_concurrent = int(self.settings.value('parallel_downloads', 2))

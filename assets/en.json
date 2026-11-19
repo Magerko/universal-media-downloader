@@ -197,5 +197,6 @@
     "app_update_message": "A new version of Universal Media Downloader is available.\n\nInstalled: {current}\nLatest: {latest}\n\nEach release ships with the latest yt-dlp, so updating also fixes sites that stopped working.",
     "app_update_download": "Download",
     "app_up_to_date": "You have the latest version of the app.",
-    "update_check_failed": "Could not check for updates. Check your internet connection and try again."
+    "update_check_failed": "Could not check for updates. Check your internet connection and try again.",
+    "retry_failed": "Retry all failed"
 }

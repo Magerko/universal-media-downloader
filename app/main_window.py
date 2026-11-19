@@ -18,6 +18,7 @@ from .about_tab import AboutTab
 from .history_tab import HistoryTab
 from .download_item_widget import DownloadItemWidget
 from .download_manager import DownloadManager
+from .download_task import DownloadTask
 from .translation import Translator, LANGUAGES, system_language
 from .theme_manager import ThemeManager
 from .trim_dialog import TrimDialog
@@ -332,6 +333,10 @@ class MainWindow(QMainWindow):
         self.stop_button.setObjectName('SecondaryButton')
         self.stop_button.setEnabled(False)
 
+        self.retry_failed_button = QPushButton(self.translator.translate('retry_failed'))
+        self.retry_failed_button.setObjectName('SecondaryButton')
+        self.retry_failed_button.setEnabled(False)
+
         self.clear_button = QPushButton(self.translator.translate('clear_completed'))
         self.clear_button.setIcon(QIcon(paths.icon_path('clear', theme)))
         self.clear_button.setObjectName('SecondaryButton')
@@ -361,6 +366,7 @@ class MainWindow(QMainWindow):
 
         bottom_bar_layout.addWidget(self.download_button)
         bottom_bar_layout.addWidget(self.stop_button)
+        bottom_bar_layout.addWidget(self.retry_failed_button)
         bottom_bar_layout.addWidget(self.clear_button)
         bottom_bar_layout.addWidget(self.threads_label)
         bottom_bar_layout.addWidget(self.btn_open_save)
@@ -380,6 +386,7 @@ class MainWindow(QMainWindow):
         self.download_button.clicked.connect(self.download_manager.start_all)
         self.stop_button.clicked.connect(self.download_manager.stop_all)
         self.clear_button.clicked.connect(self.clear_completed_items)
+        self.retry_failed_button.clicked.connect(self.download_manager.retry_failed)
         self.btn_paste.clicked.connect(self.on_paste_from_clipboard)
         self.btn_import.clicked.connect(self.on_load_from_file)
         self.btn_quality.clicked.connect(lambda: self.page_stack.setCurrentIndex(2))  # Settings
@@ -409,6 +416,7 @@ class MainWindow(QMainWindow):
         self.download_button.setText(self.translator.translate('download_all'))
         self.stop_button.setText(self.translator.translate('stop'))
         self.clear_button.setText(self.translator.translate('clear_completed'))
+        self.retry_failed_button.setText(self.translator.translate('retry_failed'))
         self.status_label.setText(self.translator.translate('waiting'))
         self.btn_downloads.setText(self.translator.translate('loader_tab_title'))
         self.btn_settings.setText(self.translator.translate('settings'))
@@ -714,6 +722,9 @@ class MainWindow(QMainWindow):
 
     def on_summary_update(self, text):
         self.summary_info.setText(text)
+        has_errors = any(t.status == DownloadTask.Status.ERROR
+                         for t in self.download_manager.tasks)
+        self.retry_failed_button.setEnabled(has_errors)
 
     def on_threads_update(self, active, maxc):
         if maxc <= 0:
