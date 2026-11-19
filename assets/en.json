@@ -156,7 +156,6 @@
     "speed_limit_hint": "Applies to each download separately: with several parallel downloads the total speed can be higher. Applies to new downloads.",
     "subtitle_langs": "Subtitle languages",
     "subtitle_langs_hint": "Language codes separated by commas, e.g. en, ru, uk, fr, es. Only the ones the video actually has are saved.",
-    "subtitles_skipped_warning": "subtitles skipped: the site's subtitle format could not be saved",
     "subtitles_skipped_progress": "Subtitles failed, downloading the video without them...",
     "progress_eta_left": "{eta} left",
     "progress_downloaded": "Downloaded {mb} MB",
@@ -198,5 +197,7 @@
     "app_update_download": "Download",
     "app_up_to_date": "You have the latest version of the app.",
     "update_check_failed": "Could not check for updates. Check your internet connection and try again.",
-    "retry_failed": "Retry all failed"
+    "retry_failed": "Retry all failed",
+    "subtitles_skipped_format": "subtitles skipped: the site's subtitle format could not be saved",
+    "subtitles_skipped_failed": "subtitles skipped: they could not be downloaded"
 }

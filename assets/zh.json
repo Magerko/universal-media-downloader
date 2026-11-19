@@ -156,7 +156,6 @@
     "speed_limit_hint": "对每个下载单独生效：同时进行多个下载时，总速度可能更高。对新的下载生效。",
     "subtitle_langs": "字幕语言",
     "subtitle_langs_hint": "语言代码以逗号分隔，例如 en, ru, uk, fr, es。只会保存视频实际提供的语言。",
-    "subtitles_skipped_warning": "已跳过字幕：无法保存该网站的字幕格式",
     "subtitles_skipped_progress": "字幕失败，正在不带字幕下载视频...",
     "progress_eta_left": "剩余 {eta}",
     "progress_downloaded": "已下载 {mb} MB",
@@ -198,5 +197,7 @@
     "app_update_download": "下载",
     "app_up_to_date": "你使用的已是应用的最新版本。",
     "update_check_failed": "无法检查更新。请检查网络连接后重试。",
-    "retry_failed": "重试所有失败项"
+    "retry_failed": "重试所有失败项",
+    "subtitles_skipped_format": "已跳过字幕：无法保存该网站的字幕格式",
+    "subtitles_skipped_failed": "已跳过字幕：无法下载字幕"
 }

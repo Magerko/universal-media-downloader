@@ -364,7 +364,11 @@ class DownloadWorker(QRunnable):
                     # (VK, yt-dlp#17321) must not cost the user the video.
                     logger.warning('Subtitles failed (%s), retrying without them', text[:200])
                     ydl.params['writesubtitles'] = False
-                    self.task.warning_message = self.translator.translate('subtitles_skipped_warning')
+                    # The extension error means the format cannot be saved at all;
+                    # anything else means the subtitles could not be fetched.
+                    reason = ('subtitles_skipped_format'
+                              if 'extension' in text.lower() else 'subtitles_skipped_failed')
+                    self.task.warning_message = self.translator.translate(reason)
                     self.task.update_progress(2, self.translator.translate('subtitles_skipped_progress'))
                     continue
                 transient = '403' in text or 'Forbidden' in text or 'timed out' in text

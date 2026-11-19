@@ -29,6 +29,9 @@ class DownloadManager(QObject):
         self.max_thumbnail_workers = 5  # Increased for better parallelism
         self.active_thumbnail_workers = 0
         self.thumbnail_queue = []
+        # Tasks whose old worker is still winding down after a stop; starting a
+        # second worker then would put two writers on the same file.
+        self._restart_after_finish = set()
 
     def _update_summary(self):
         total = len(self.tasks)
@@ -144,7 +147,7 @@ class DownloadManager(QObject):
                 task.set_status(DownloadTask.Status.FETCHING_INFO)
                 self.fetch_video_info(task)
             else:
-                task.set_status(DownloadTask.Status.PENDING)
+                task.reset_for_retry()
                 to_download.append(task)
 
         if to_download:
@@ -185,6 +188,16 @@ class DownloadManager(QObject):
         if task.status == DownloadTask.Status.COMPLETED:
             task.release_resources()
 
+        if task in self._restart_after_finish:
+            self._restart_after_finish.discard(task)
+            task.reset_for_retry()
+            if self.is_downloading_active:
+                self.start_task(task)
+            else:
+                self._begin_downloads([task])
+            self._update_summary()
+            return
+
         pending_tasks = [t for t in self.tasks if t.status == DownloadTask.Status.PENDING]
         if pending_tasks:
             self.start_task(pending_tasks[0])
@@ -194,8 +207,9 @@ class DownloadManager(QObject):
         self._update_summary()
 
     def on_task_error(self, task, error_msg):
+        # The worker's finished signal follows and does the bookkeeping; doing
+        # it here as well released the slot twice.
         task.set_error(error_msg)
-        self.on_task_finished(task)
 
     def stop_all(self):
         if not self.is_downloading_active and self.active_downloads == 0:
@@ -216,6 +230,7 @@ class DownloadManager(QObject):
     def remove_task(self, task):
         if task in self.tasks:
             task.request_stop()
+            self._restart_after_finish.discard(task)
             worker = self._workers.pop(task, None)
             if worker:
                 worker.cancel()
@@ -229,7 +244,12 @@ class DownloadManager(QObject):
 
     def start_or_retry_task(self, task):
         if task.status in (DownloadTask.Status.ERROR, DownloadTask.Status.STOPPED, DownloadTask.Status.PENDING):
-            task.set_status(DownloadTask.Status.PENDING)
+            if task in self._workers:
+                # The previous attempt has not finished stopping yet.
+                self._restart_after_finish.add(task)
+                task.update_progress(task.progress, self.translator.translate('stopping_downloads'))
+                return
+            task.reset_for_retry()
             if not self.is_downloading_active:
                 self.start_all()
             else:

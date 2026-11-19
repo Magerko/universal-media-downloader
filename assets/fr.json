@@ -156,7 +156,6 @@
     "speed_limit_hint": "S'applique à chaque téléchargement séparément : avec plusieurs téléchargements en parallèle, la vitesse totale peut être plus élevée. S'applique aux nouveaux téléchargements.",
     "subtitle_langs": "Langues des sous-titres",
     "subtitle_langs_hint": "Codes de langue séparés par des virgules, par ex. en, ru, uk, fr, es. Seuls ceux que la vidéo possède réellement sont enregistrés.",
-    "subtitles_skipped_warning": "sous-titres ignorés : le format de sous-titres du site n'a pas pu être enregistré",
     "subtitles_skipped_progress": "Échec des sous-titres, téléchargement de la vidéo sans eux...",
     "progress_eta_left": "reste {eta}",
     "progress_downloaded": "Téléchargé : {mb} Mo",
@@ -198,5 +197,7 @@
     "app_update_download": "Télécharger",
     "app_up_to_date": "Vous avez la dernière version de l'application.",
     "update_check_failed": "Impossible de rechercher les mises à jour. Vérifiez votre connexion Internet et réessayez.",
-    "retry_failed": "Réessayer tous les échecs"
+    "retry_failed": "Réessayer tous les échecs",
+    "subtitles_skipped_format": "sous-titres ignorés : le format de sous-titres du site n'a pas pu être enregistré",
+    "subtitles_skipped_failed": "sous-titres ignorés : ils n'ont pas pu être téléchargés"
 }

@@ -138,8 +138,23 @@ class DownloadTask(QObject):
 
     def set_completed(self, filepath):
         self.final_filepath = filepath
-        self.set_status(self.Status.COMPLETED)
+        # Progress first: the card builds its "completed" text from the status
+        # change, and a progress update arriving after it wipes that text.
         self.update_progress(100, "")
+        self.set_status(self.Status.COMPLETED)
+
+    def reset_for_retry(self):
+        """Makes the task startable again after a stop or an error.
+
+        The stop flag is one-shot per attempt; without a fresh one every new
+        worker would stop at its first progress report.
+        """
+        self._stop_event = threading.Event()
+        self.warning_message = ""
+        self.error_message = ""
+        self.current_tmpfilename = None
+        self.current_filename = None
+        self.set_status(self.Status.PENDING)
 
     def request_stop(self):
         self._stop_event.set()

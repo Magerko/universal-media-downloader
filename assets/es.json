@@ -156,7 +156,6 @@
     "speed_limit_hint": "Se aplica a cada descarga por separado: con varias descargas en paralelo la velocidad total puede ser mayor. Se aplica a las nuevas descargas.",
     "subtitle_langs": "Idiomas de los subtítulos",
     "subtitle_langs_hint": "Códigos de idioma separados por comas, por ejemplo en, ru, uk, fr, es. Solo se guardan los que el video realmente tiene.",
-    "subtitles_skipped_warning": "subtítulos omitidos: no se pudo guardar el formato de subtítulos del sitio",
     "subtitles_skipped_progress": "Fallaron los subtítulos, descargando el video sin ellos...",
     "progress_eta_left": "faltan {eta}",
     "progress_downloaded": "Descargado: {mb} MB",
@@ -198,5 +197,7 @@
     "app_update_download": "Descargar",
     "app_up_to_date": "Tiene la última versión de la aplicación.",
     "update_check_failed": "No se pudo buscar actualizaciones. Compruebe su conexión a Internet e inténtelo de nuevo.",
-    "retry_failed": "Reintentar todos los fallidos"
+    "retry_failed": "Reintentar todos los fallidos",
+    "subtitles_skipped_format": "subtítulos omitidos: no se pudo guardar el formato de subtítulos del sitio",
+    "subtitles_skipped_failed": "subtítulos omitidos: no se pudieron descargar"
 }
