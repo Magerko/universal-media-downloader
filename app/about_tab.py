@@ -6,6 +6,7 @@ from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QFont, QDesktopServices, QPixmap
 from .translation import Translator
 from . import paths, links
+from .version import __version__
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ class AboutTab(QWidget):
         self.lbl_title.setObjectName('AboutTitleLabel')
         self.lbl_title.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
-        self.lbl_version = QLabel(self.translator.translate('version'))
+        self.lbl_version = QLabel(self.translator.translate('version').format(version=__version__))
         self.lbl_version.setObjectName('AboutVersionLabel')
         self.lbl_version.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
@@ -151,7 +152,7 @@ class AboutTab(QWidget):
 
     def update_translations(self):
         self.lbl_title.setText(self.translator.translate('app_title'))
-        self.lbl_version.setText(self.translator.translate('version'))
+        self.lbl_version.setText(self.translator.translate('version').format(version=__version__))
         self.lbl_author.setText(self.translator.translate('author'))
         self.lbl_desc.setText(self.translator.translate('description'))
         self.btn_telegram.setText(self.translator.translate('Telegram'))

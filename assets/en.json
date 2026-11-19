@@ -1,6 +1,6 @@
 {
     "app_title": "Universal Media Downloader",
-    "version": "Version 1.1",
+    "version": "Version {version}",
     "author": "Author: Magerko",
     "description": "This application allows you to download videos and audio from various platforms.",
     "telegram": "Telegram",
