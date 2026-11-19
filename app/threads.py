@@ -16,7 +16,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .paths import default_download_dir
-from .ydl_options import common_options
+from .ydl_options import common_options, download_options
 
 logger = logging.getLogger(__name__)
 
@@ -610,7 +610,7 @@ class DownloadWorker(QRunnable):
                 # карточки: с общим прогрессом и одним именем файла на всех.
                 'noplaylist': True,
             }
-            ydl_opts.update(common_options(self.settings))
+            ydl_opts.update(download_options(self.settings))
             # Only pass ffmpeg_location when we actually have one: handing
             # yt-dlp a None makes it treat "None" as a path instead of falling
             # back to its own discovery.

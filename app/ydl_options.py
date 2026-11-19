@@ -40,3 +40,20 @@ def common_options(settings) -> dict:
     if proxy:
         opts['proxy'] = proxy
     return opts
+
+
+def speed_limit_bytes(settings) -> int:
+    """Per-download cap in bytes per second; 0 means unlimited."""
+    try:
+        kbps = int(settings.value('speed_limit_kbps', 0))
+    except (TypeError, ValueError):
+        return 0
+    return max(0, kbps) * 1024
+
+
+def download_options(settings) -> dict:
+    opts = common_options(settings)
+    limit = speed_limit_bytes(settings)
+    if limit:
+        opts['ratelimit'] = limit
+    return opts

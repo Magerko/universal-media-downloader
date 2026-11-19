@@ -150,5 +150,8 @@
     "ignore_ssl_errors_hint": "Leave this off. Turn it on only if a particular site fails with a certificate error and you trust your network.",
     "ignore_ssl_errors_confirm": "Without certificate checks anyone on your network can read and alter what you download. Turn the check off anyway?",
     "proxy_label": "Proxy",
-    "proxy_hint": "Address like http://host:port or socks5://host:port. Leave empty to use the system settings. Applies to new downloads."
+    "proxy_hint": "Address like http://host:port or socks5://host:port. Leave empty to use the system settings. Applies to new downloads.",
+    "speed_limit": "Speed limit",
+    "speed_unlimited": "No limit",
+    "speed_limit_hint": "Applies to each download separately: with several parallel downloads the total speed can be higher. Applies to new downloads."
 }

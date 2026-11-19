@@ -165,6 +165,25 @@ class SettingsTab(QWidget):
         self.proxy_hint.setWordWrap(True)
         v_layout.addWidget(self.proxy_hint)
 
+        speed_row = QHBoxLayout()
+        self.speed_label = QLabel()
+        self.speed_label.setProperty("text_key", "speed_limit")
+        self.speed_spin = QSpinBox()
+        self.speed_spin.setRange(0, 1000000)
+        self.speed_spin.setSingleStep(100)
+        self.speed_spin.setSuffix(' KB/s')
+        self.speed_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
+        speed_row.addWidget(self.speed_label)
+        speed_row.addWidget(self.speed_spin)
+        speed_row.addStretch(1)
+        v_layout.addLayout(speed_row)
+
+        self.speed_hint = QLabel()
+        self.speed_hint.setObjectName('HintLabel')
+        self.speed_hint.setProperty("text_key", "speed_limit_hint")
+        self.speed_hint.setWordWrap(True)
+        v_layout.addWidget(self.speed_hint)
+
         self.ssl_checkbox = QCheckBox()
         self.ssl_checkbox.setProperty("text_key", "ignore_ssl_errors")
         v_layout.addWidget(self.ssl_checkbox)
@@ -323,6 +342,7 @@ class SettingsTab(QWidget):
         self.ssl_checkbox.toggled.connect(self.on_ssl_toggled)
         # Not textChanged: that would rewrite the settings on every keystroke.
         self.proxy_input.editingFinished.connect(self.on_setting_changed)
+        self.speed_spin.editingFinished.connect(self.on_setting_changed)
         self.subtitles_checkbox.stateChanged.connect(self.on_setting_changed)
         self.cookies_checkbox.stateChanged.connect(self.on_setting_changed)
         self.rb_cookie_file.toggled.connect(self.on_setting_changed)
@@ -338,6 +358,7 @@ class SettingsTab(QWidget):
         self.container_combo.currentIndexChanged.disconnect()
         self.ssl_checkbox.toggled.disconnect()
         self.proxy_input.editingFinished.disconnect()
+        self.speed_spin.editingFinished.disconnect()
         self.subtitles_checkbox.stateChanged.disconnect()
         self.cookies_checkbox.stateChanged.disconnect()
         self.rb_cookie_file.toggled.disconnect()
@@ -391,6 +412,7 @@ class SettingsTab(QWidget):
         for index, key in enumerate(('container_remux', 'container_keep', 'container_convert')):
             self.container_combo.setItemText(index, self.translator.translate(key))
         self.update_container_hint()
+        self.speed_spin.setSpecialValueText(self.translator.translate('speed_unlimited'))
 
         save_path = self.settings.value('save_path', '')
         if save_path:
@@ -424,6 +446,7 @@ class SettingsTab(QWidget):
 
         self.ssl_checkbox.setChecked(self.settings.value('ignore_ssl_errors', False, type=bool))
         self.proxy_input.setText(self.settings.value('proxy_url', '', type=str))
+        self.speed_spin.setValue(self.settings.value('speed_limit_kbps', 0, type=int))
         self.subtitles_checkbox.setChecked(self.settings.value('subtitles_enabled', False, type=bool))
         self.cookies_checkbox.setChecked(self.settings.value('use_cookies', False, type=bool))
 
@@ -462,6 +485,7 @@ class SettingsTab(QWidget):
         self.settings.setValue('video_container_policy', self.container_combo.currentData())
         self.settings.setValue('ignore_ssl_errors', self.ssl_checkbox.isChecked())
         self.settings.setValue('proxy_url', self.proxy_input.text().strip())
+        self.settings.setValue('speed_limit_kbps', self.speed_spin.value())
         self.settings.setValue('subtitles_enabled', self.subtitles_checkbox.isChecked())
         self.settings.setValue('use_cookies', self.cookies_checkbox.isChecked())
 
