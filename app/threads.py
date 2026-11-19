@@ -16,6 +16,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .paths import default_download_dir
+from .ydl_options import common_options
 
 logger = logging.getLogger(__name__)
 
@@ -108,27 +109,11 @@ class InfoWorker(QRunnable):
                 'quiet': True,
                 'skip_download': True,
                 'nocheckcertificate': True,
-                # EJS support for YouTube (requires Deno runtime)
-                'enable_js': True,
-                'remote_components': {'ejs:github': True},
                 # Плоский разбор: ссылки с названиями без опроса каждого
                 # видео. На одиночную ссылку не влияет.
                 'extract_flat': 'in_playlist',
             }
-            use_cookies = self.settings.value('use_cookies', False, type=bool)
-            if use_cookies:
-                source_type = self.settings.value('cookie_source_type', 'file')
-                if source_type == 'file':
-                    cookie_file = self.settings.value('cookies_path', '')
-                    if cookie_file and os.path.exists(cookie_file):
-                        ydl_opts['cookiefile'] = cookie_file
-                else:
-                    browser = self.settings.value('cookie_browser', self.settings.value('cookie_source', 'none'))
-                    if browser and browser != 'none':
-                        try:
-                            ydl_opts['cookiesfrombrowser'] = (browser,)
-                        except Exception as e:
-                            logger.warning(f"Browser {browser} not available for cookies: {e}")
+            ydl_opts.update(common_options(self.settings))
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(self.url, download=False)
                 if info.get('_type') == 'playlist':
@@ -626,10 +611,8 @@ class DownloadWorker(QRunnable):
                 # «видео из плейлиста» утянула бы весь плейлист внутрь одной
                 # карточки: с общим прогрессом и одним именем файла на всех.
                 'noplaylist': True,
-                # EJS support for YouTube (requires Deno runtime)
-                'enable_js': True,
-                'remote_components': {'ejs:github': True},
             }
+            ydl_opts.update(common_options(self.settings))
             # Only pass ffmpeg_location when we actually have one: handing
             # yt-dlp a None makes it treat "None" as a path instead of falling
             # back to its own discovery.
@@ -659,20 +642,6 @@ class DownloadWorker(QRunnable):
             if self.settings.value('subtitles_enabled', False, type=bool):
                 ydl_opts['writesubtitles'] = True
                 ydl_opts['subtitleslangs'] = ['en', 'ru', 'uk']
-            use_cookies = self.settings.value('use_cookies', False, type=bool)
-            if use_cookies:
-                source_type = self.settings.value('cookie_source_type', 'file')
-                if source_type == 'file':
-                    cookie_file = self.settings.value('cookies_path', '')
-                    if cookie_file and os.path.exists(cookie_file):
-                        ydl_opts['cookiefile'] = cookie_file
-                else:
-                    browser = self.settings.value('cookie_browser', self.settings.value('cookie_source', 'none'))
-                    if browser and browser != 'none':
-                        try:
-                            ydl_opts['cookiesfrombrowser'] = (browser,)
-                        except Exception as e:
-                            logger.warning(f"Browser {browser} not available for cookies: {e}")
             # Настоящий путь к готовому файлу приходит из post_hooks: yt-dlp
             # зовёт их последними, уже после всей постобработки, и передаёт
             # info_dict['filepath']. Раньше имя предсказывалось заранее —

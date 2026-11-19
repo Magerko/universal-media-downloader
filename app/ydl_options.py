@@ -1,0 +1,33 @@
+"""yt-dlp options that both the info fetch and the download share.
+
+Kept free of Qt so it can be tested with a plain stand-in for QSettings.
+"""
+import logging
+import os
+
+logger = logging.getLogger(__name__)
+
+
+def cookie_options(settings) -> dict:
+    opts = {}
+    if not settings.value('use_cookies', False, type=bool):
+        return opts
+    if settings.value('cookie_source_type', 'file') == 'file':
+        cookie_file = settings.value('cookies_path', '')
+        if cookie_file and os.path.exists(cookie_file):
+            opts['cookiefile'] = cookie_file
+    else:
+        browser = settings.value('cookie_browser', settings.value('cookie_source', 'none'))
+        if browser and browser != 'none':
+            opts['cookiesfrombrowser'] = (browser,)
+    return opts
+
+
+def common_options(settings) -> dict:
+    opts = {
+        # EJS support for YouTube (requires Deno runtime)
+        'enable_js': True,
+        'remote_components': {'ejs:github': True},
+    }
+    opts.update(cookie_options(settings))
+    return opts
