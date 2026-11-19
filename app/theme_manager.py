@@ -63,7 +63,7 @@ _TEMPLATE = """
 QWidget {{
     background-color: {bg};
     color: {text};
-    font-family: "Segoe UI", system-ui, sans-serif;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
     font-size: 13px;
 }}
 QWidget:disabled {{

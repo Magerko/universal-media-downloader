@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QLineEdit, QPushButton, QProgressBar, QLabel,
                              QFileDialog, QMessageBox, QComboBox,
                              QListWidget, QListWidgetItem, QStackedWidget,
-                             QToolButton, QFrame, QApplication,
+                             QToolButton, QFrame, QApplication, QScrollArea,
                              QAbstractItemView, QMenu)
 from PyQt6.QtCore import (Qt, QSettings, QSize, QThreadPool, QUrl,
                           QItemSelectionModel)
@@ -300,7 +300,13 @@ class MainWindow(QMainWindow):
 
         self.page_stack.addWidget(self.downloads_page_stack)  # index 0
         self.page_stack.addWidget(self.history_page)          # index 1
-        self.page_stack.addWidget(self.settings_page)         # index 2
+        # The settings page no longer fits a laptop screen; scrolling keeps the
+        # window from growing to its height.
+        settings_scroll = QScrollArea()
+        settings_scroll.setWidgetResizable(True)
+        settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        settings_scroll.setWidget(self.settings_page)
+        self.page_stack.addWidget(settings_scroll)            # index 2
         self.page_stack.addWidget(self.about_page)            # index 3
 
         self.update_placeholder_visibility()
