@@ -126,6 +126,16 @@ class DownloadTask(QObject):
         self.error_message = message
         self.set_status(self.Status.ERROR)
 
+    def release_resources(self):
+        """Drops what is only needed before or during the download.
+
+        Finished cards stay in the list for as long as the user keeps them, and
+        a session with hundreds of them would otherwise hold every full-size
+        thumbnail and format list.
+        """
+        self.thumbnail = None
+        self.formats = []
+
     def set_completed(self, filepath):
         self.final_filepath = filepath
         self.set_status(self.Status.COMPLETED)

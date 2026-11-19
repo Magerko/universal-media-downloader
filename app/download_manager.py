@@ -182,6 +182,8 @@ class DownloadManager(QObject):
             self.active_downloads -= 1
         if task in self._workers:
             self._workers.pop(task, None)
+        if task.status == DownloadTask.Status.COMPLETED:
+            task.release_resources()
 
         pending_tasks = [t for t in self.tasks if t.status == DownloadTask.Status.PENDING]
         if pending_tasks:
@@ -214,13 +216,15 @@ class DownloadManager(QObject):
     def remove_task(self, task):
         if task in self.tasks:
             task.request_stop()
-            worker = self._workers.get(task)
+            worker = self._workers.pop(task, None)
             if worker:
                 worker.cancel()
+            self.thumbnail_queue = [(u, t) for u, t in self.thumbnail_queue if t is not task]
             try:
                 self.tasks.remove(task)
             except ValueError:
                 pass
+            task.release_resources()
             self._update_summary()
 
     def start_or_retry_task(self, task):
