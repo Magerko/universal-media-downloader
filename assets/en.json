@@ -202,5 +202,6 @@
     "subtitles_skipped_failed": "subtitles skipped: they could not be downloaded",
     "use_system_certs": "Trust the system certificate store",
     "use_system_certs_hint": "Uses the certificates your operating system trusts instead of the bundled list. Needed when an antivirus or a company proxy inspects HTTPS traffic. Applies to new downloads.",
-    "cert_error_hint": "The site's security certificate could not be verified. An antivirus with HTTPS scanning or a company proxy usually causes this. Try turning on \"Trust the system certificate store\" in Settings > Network, or turn off HTTPS scanning in your antivirus."
+    "cert_error_hint": "The site's security certificate could not be verified. An antivirus with HTTPS scanning or a company proxy usually causes this. Try turning on \"Trust the system certificate store\" in Settings > Network, or turn off HTTPS scanning in your antivirus.",
+    "already_running": "Universal Media Downloader is already running."
 }

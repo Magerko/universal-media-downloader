@@ -202,5 +202,6 @@
     "subtitles_skipped_failed": "sous-titres ignorés : ils n'ont pas pu être téléchargés",
     "use_system_certs": "Faire confiance au magasin de certificats du système",
     "use_system_certs_hint": "Utilise les certificats auxquels votre système d'exploitation fait confiance au lieu de la liste intégrée. Nécessaire lorsqu'un antivirus ou un proxy d'entreprise inspecte le trafic HTTPS. S'applique aux nouveaux téléchargements.",
-    "cert_error_hint": "Le certificat de sécurité du site n'a pas pu être vérifié. La cause est généralement un antivirus avec analyse HTTPS ou un proxy d'entreprise. Activez « Faire confiance au magasin de certificats du système » dans Paramètres > Réseau, ou désactivez l'analyse HTTPS de votre antivirus."
+    "cert_error_hint": "Le certificat de sécurité du site n'a pas pu être vérifié. La cause est généralement un antivirus avec analyse HTTPS ou un proxy d'entreprise. Activez « Faire confiance au magasin de certificats du système » dans Paramètres > Réseau, ou désactivez l'analyse HTTPS de votre antivirus.",
+    "already_running": "Universal Media Downloader est déjà en cours d'exécution."
 }

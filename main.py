@@ -3,13 +3,14 @@ import logging
 import traceback
 import os
 from logging.handlers import RotatingFileHandler
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QMessageBox
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import QSettings
 from app.main_window import MainWindow
 from app.translation import Translator, system_language
 from app.theme_manager import ThemeManager
 from app import paths
+from app.single_instance import SingleInstance
 
 
 def setup_logging():
@@ -48,6 +49,15 @@ def main():
         saved_language = settings.value('language', '') or system_language()
         translator.set_language(saved_language)
 
+        instance = SingleInstance(paths.user_data_dir())
+        if not instance.acquire():
+            # Another copy owns the history file: ask it to come forward
+            # instead of opening a second window.
+            if not instance.notify_existing():
+                QMessageBox.information(None, translator.translate('app_title'),
+                                        translator.translate('already_running'))
+            sys.exit(0)
+
         icon_path = paths.resource_path('assets', 'icon.png')
         if os.path.exists(icon_path):
             app.setWindowIcon(QIcon(icon_path))
@@ -59,6 +69,14 @@ def main():
         theme_manager = ThemeManager(window.settings)
         theme_manager.apply_theme()
 
+        def bring_to_front():
+            logger.info('Another copy was started; bringing this window forward')
+            window.showNormal()
+            window.raise_()
+            window.activateWindow()
+
+        instance.listen(bring_to_front)
+        app.aboutToQuit.connect(instance.release)
         window.show()
 
         sys.exit(app.exec())
