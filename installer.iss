@@ -1,5 +1,5 @@
 ; Installer script for Universal Media Downloader. Build with:
-;   ISCC.exe /DAppVersion=1.1.0 installer.iss
+;   ISCC.exe /DAppVersion=1.2.0 installer.iss
 ; Expects a finished PyInstaller build in dist\UniversalMediaDownloader\.
 
 #ifndef AppVersion
