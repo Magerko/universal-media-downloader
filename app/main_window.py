@@ -808,6 +808,7 @@ class MainWindow(QMainWindow):
         # задач. Незавершённые загрузки всё равно остановлены строкой выше,
         # а недокачанные куски подчистятся при следующем запуске.
         self.thread_pool.waitForDone(5000)
+        self.history_page.flush()
         self.settings.sync()
         event.accept()
 

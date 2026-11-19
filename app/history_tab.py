@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QLineEdit, QLabel, QHeaderView, QAbstractItemView,
     QMessageBox, QMenu, QApplication, QFrame
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtCore import QUrl
 
@@ -20,8 +20,12 @@ logger = logging.getLogger(__name__)
 class HistoryManager:
     """Manages download history storage in JSON file."""
 
-    def __init__(self, data_dir):
+    def __init__(self, data_dir, autosave=True):
         self.data_dir = data_dir
+        # With autosave off the owner decides when to call flush(); the history
+        # tab batches writes instead of rewriting the file per finished task.
+        self.autosave = autosave
+        self._dirty = False
         os.makedirs(data_dir, exist_ok=True)
         self.history_file = os.path.join(data_dir, 'history.json')
         self._history = []
@@ -54,17 +58,34 @@ class HistoryManager:
             self._history = []
 
     def _save(self):
-        """Save history to file."""
+        """Mark the history changed, and write it now if autosave is on."""
+        self._dirty = True
+        if self.autosave:
+            self.flush()
+
+    def flush(self):
+        """Write the history if it changed since the last write.
+
+        Goes through a temporary file and os.replace, so a crash or a full disk
+        mid-write cannot leave a truncated history.json behind.
+        """
+        if not self._dirty:
+            return
+        tmp_path = self.history_file + '.tmp'
         try:
-            with open(self.history_file, 'w', encoding='utf-8') as f:
+            with open(tmp_path, 'w', encoding='utf-8') as f:
                 json.dump(self._history, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, self.history_file)
+            self._dirty = False
         except Exception as e:
             logger.error(f"Failed to save history: {e}")
 
     def add_entry(self, url, title, platform, status, file_path=None):
         """Add a new history entry."""
         entry = {
-            'id': len(self._history) + 1,
+            # len()+1 repeats an id after any deletion, and removing by id
+            # would then delete two entries.
+            'id': max((e.get('id') or 0 for e in self._history), default=0) + 1,
             'url': url,
             'title': title,
             'platform': platform,
@@ -115,7 +136,12 @@ class HistoryTab(QWidget):
         self.parent_window = parent
 
         # Initialize history manager
-        self.history_manager = HistoryManager(paths.data_dir())
+        self.history_manager = HistoryManager(paths.data_dir(), autosave=False)
+        self._stale = False
+        self._save_timer = QTimer(self)
+        self._save_timer.setSingleShot(True)
+        self._save_timer.setInterval(3000)
+        self._save_timer.timeout.connect(self.history_manager.flush)
 
         self.initUI()
         self.load_history()
@@ -362,6 +388,7 @@ class HistoryTab(QWidget):
         entry_id = entry.get('id')
         if entry_id:
             self.history_manager.remove_entry(entry_id)
+            self._save_timer.start()
             self.load_history()
 
     def clear_history(self):
@@ -374,13 +401,29 @@ class HistoryTab(QWidget):
         )
         if reply == QMessageBox.StandardButton.Yes:
             self.history_manager.clear()
+            self.flush()
             self.load_history()
 
     def add_to_history(self, url, title, platform, status, file_path=None):
         """Add new entry to history (called from download manager)."""
         self.history_manager.add_entry(url, title, platform, status, file_path)
-        # Refresh if tab is visible
-        self.load_history()
+        self._save_timer.start()
+        # Rebuilding the table for every finished task is wasted work while the
+        # tab is not on screen; it is rebuilt when the tab is shown.
+        if self.isVisible():
+            self.load_history()
+        else:
+            self._stale = True
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self._stale:
+            self._stale = False
+            self.load_history()
+
+    def flush(self):
+        self._save_timer.stop()
+        self.history_manager.flush()
 
     def update_translations(self):
         """Update UI translations."""
