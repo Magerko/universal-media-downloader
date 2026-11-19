@@ -108,7 +108,6 @@ class InfoWorker(QRunnable):
             ydl_opts = {
                 'quiet': True,
                 'skip_download': True,
-                'nocheckcertificate': True,
                 # Плоский разбор: ссылки с названиями без опроса каждого
                 # видео. На одиночную ссылку не влияет.
                 'extract_flat': 'in_playlist',
@@ -599,7 +598,6 @@ class DownloadWorker(QRunnable):
                 'quiet': True,
                 'noprogress': False,
                 'ignoreerrors': False,
-                'nocheckcertificate': True,
                 'socket_timeout': 30,
                 'retries': 10,
                 'fragment_retries': 3,

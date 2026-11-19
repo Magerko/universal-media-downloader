@@ -5,7 +5,7 @@ import platform
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QHBoxLayout,
                              QPushButton, QFileDialog, QCheckBox, QComboBox,
                              QGridLayout, QFormLayout, QGroupBox, QSpinBox, QRadioButton, QWidget as QtWidget,
-                             QAbstractSpinBox)
+                             QAbstractSpinBox, QMessageBox)
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap
 from .translation import Translator
@@ -114,6 +114,7 @@ class SettingsTab(QWidget):
         main_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.create_general_settings(main_layout)
+        self.create_network_settings(main_layout)
         self.create_download_settings(main_layout)
         self.create_quality_settings(main_layout)
 
@@ -140,6 +141,24 @@ class SettingsTab(QWidget):
         self.parallel_label = QLabel()
         self.parallel_label.setProperty("text_key", "parallel_downloads")
         form_layout.addRow(self.parallel_label, self.parallel_downloads_spin)
+
+        layout.addWidget(group_box)
+
+    def create_network_settings(self, layout):
+        group_box = QGroupBox()
+        group_box.setProperty("title_key", "network_settings")
+        group_box.setObjectName('SettingsGroup')
+        v_layout = QVBoxLayout(group_box)
+
+        self.ssl_checkbox = QCheckBox()
+        self.ssl_checkbox.setProperty("text_key", "ignore_ssl_errors")
+        v_layout.addWidget(self.ssl_checkbox)
+
+        self.ssl_hint = QLabel()
+        self.ssl_hint.setObjectName('HintLabel')
+        self.ssl_hint.setProperty("text_key", "ignore_ssl_errors_hint")
+        self.ssl_hint.setWordWrap(True)
+        v_layout.addWidget(self.ssl_hint)
 
         layout.addWidget(group_box)
 
@@ -286,6 +305,7 @@ class SettingsTab(QWidget):
         self.save_path_btn.clicked.connect(self.on_select_save_path)
         self.container_combo.currentIndexChanged.connect(self.on_setting_changed)
         self.container_combo.currentIndexChanged.connect(self.update_container_hint)
+        self.ssl_checkbox.toggled.connect(self.on_ssl_toggled)
         self.subtitles_checkbox.stateChanged.connect(self.on_setting_changed)
         self.cookies_checkbox.stateChanged.connect(self.on_setting_changed)
         self.rb_cookie_file.toggled.connect(self.on_setting_changed)
@@ -299,6 +319,7 @@ class SettingsTab(QWidget):
         self.parallel_downloads_spin.valueChanged.disconnect()
         self.save_path_btn.clicked.disconnect()
         self.container_combo.currentIndexChanged.disconnect()
+        self.ssl_checkbox.toggled.disconnect()
         self.subtitles_checkbox.stateChanged.disconnect()
         self.cookies_checkbox.stateChanged.disconnect()
         self.rb_cookie_file.toggled.disconnect()
@@ -383,6 +404,7 @@ class SettingsTab(QWidget):
             self.settings.value('video_container_policy', 'remux', type=str))
         self.update_container_hint()
 
+        self.ssl_checkbox.setChecked(self.settings.value('ignore_ssl_errors', False, type=bool))
         self.subtitles_checkbox.setChecked(self.settings.value('subtitles_enabled', False, type=bool))
         self.cookies_checkbox.setChecked(self.settings.value('use_cookies', False, type=bool))
 
@@ -419,6 +441,7 @@ class SettingsTab(QWidget):
         self.parent_window.thread_pool.setMaxThreadCount(self.parallel_downloads_spin.value())
 
         self.settings.setValue('video_container_policy', self.container_combo.currentData())
+        self.settings.setValue('ignore_ssl_errors', self.ssl_checkbox.isChecked())
         self.settings.setValue('subtitles_enabled', self.subtitles_checkbox.isChecked())
         self.settings.setValue('use_cookies', self.cookies_checkbox.isChecked())
 
@@ -445,6 +468,20 @@ class SettingsTab(QWidget):
                 handler = getattr(self.parent_window, name, None)
                 if handler:
                     handler()
+
+    def on_ssl_toggled(self, checked):
+        if checked:
+            answer = QMessageBox.warning(
+                self, self.translator.translate('warning'),
+                self.translator.translate('ignore_ssl_errors_confirm'),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if answer != QMessageBox.StandardButton.Yes:
+                self.ssl_checkbox.blockSignals(True)
+                self.ssl_checkbox.setChecked(False)
+                self.ssl_checkbox.blockSignals(False)
+                return
+        self.on_setting_changed()
 
     def update_container_hint(self):
         # Цена каждого варианта из названия не видна — поясняем строкой ниже.

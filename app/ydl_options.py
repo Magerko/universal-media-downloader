@@ -30,4 +30,8 @@ def common_options(settings) -> dict:
         'remote_components': {'ejs:github': True},
     }
     opts.update(cookie_options(settings))
+    # Off unless the user asks: it used to be forced on for every request,
+    # which silently lets anyone on the network read or alter the traffic.
+    if settings.value('ignore_ssl_errors', False, type=bool):
+        opts['nocheckcertificate'] = True
     return opts

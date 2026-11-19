@@ -144,5 +144,9 @@
     "theme_light": "Light",
     "card_quality": "Quality",
     "card_trim": "Trim",
-    "card_open": "Show file"
+    "card_open": "Show file",
+    "network_settings": "Network",
+    "ignore_ssl_errors": "Do not verify site certificates (unsafe)",
+    "ignore_ssl_errors_hint": "Leave this off. Turn it on only if a particular site fails with a certificate error and you trust your network.",
+    "ignore_ssl_errors_confirm": "Without certificate checks anyone on your network can read and alter what you download. Turn the check off anyway?"
 }
