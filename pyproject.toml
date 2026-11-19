@@ -1,0 +1,23 @@
+[project]
+name = "universal-media-downloader"
+version = "1.1.0"
+description = "Desktop video and audio downloader built on yt-dlp and PyQt6"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PyQt6>=6.8",
+    "requests>=2.32",
+    "packaging>=24.0",
+    # Deliberately unpinned, same as requirements.txt.
+    "yt-dlp[curl-cffi]>=2026.7.4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+# An application, not a library: nothing to build or install, only dependencies.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

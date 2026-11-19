@@ -105,3 +105,7 @@ coverage.xml
 # Environment variables
 .env
 .env.local
+
+# uv would pin yt-dlp in the lock, and the app deliberately does not
+uv.lock
+assets/ffmpeg/bin/
