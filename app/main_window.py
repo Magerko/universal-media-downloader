@@ -832,6 +832,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self.download_manager.stop_all()
+        self.download_manager.cancel_thumbnails()
         # Ждём завершения не дольше пяти секунд. Раньше ожидание было
         # бессрочным и выполнялось в главном потоке: пока шла медленная
         # загрузка, окно не закрывалось вовсе, и оставался только диспетчер

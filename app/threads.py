@@ -6,6 +6,7 @@ import subprocess
 import shutil
 import sys
 import time
+import socket
 import threading
 import hashlib
 import yt_dlp
@@ -153,29 +154,67 @@ class ThumbnailWorker(QRunnable):
         self.task = task
         self.settings = settings
         self.signals = WorkerSignals()
+        self._cancelled = False
+        self._response = None
+
+    @staticmethod
+    def _shut_socket(response):
+        """Breaks a read blocked in another thread.
+
+        Closing the response from outside would wait for the reader's lock, so I
+        shut the socket down instead; the blocked recv then fails at once.
+        """
+        try:
+            connection = getattr(response.raw, '_connection', None)
+            sock = getattr(connection, 'sock', None)
+            if sock is not None:
+                sock.shutdown(socket.SHUT_RDWR)
+        except Exception:
+            pass
+
+    def cancel(self):
+        self._cancelled = True
+        if self._response is not None:
+            self._shut_socket(self._response)
 
     def _download(self):
         """Fetches the image body, refusing anything large or slow.
 
         The URL comes from a site's metadata, so neither its size nor its speed
-        can be trusted.
+        can be trusted. A server that sends a byte every few seconds beats any
+        per-read timeout and keeps a read blocked for hours, so a watchdog cuts
+        the connection when the overall deadline passes.
         """
         if not self.url.lower().startswith(('http://', 'https://')):
             raise ValueError('not an http(s) thumbnail URL')
         proxies = requests_proxies(self.settings) if self.settings is not None else None
         deadline = time.monotonic() + THUMBNAIL_DEADLINE
         with get_http_session().get(self.url, timeout=(5, 10), stream=True, proxies=proxies) as response:
-            response.raise_for_status()
-            declared = response.headers.get('Content-Length')
-            if declared and declared.isdigit() and int(declared) > THUMBNAIL_MAX_BYTES:
-                raise ValueError('thumbnail is too large')
-            body = bytearray()
-            for chunk in response.iter_content(chunk_size=65536):
-                body.extend(chunk)
-                if len(body) > THUMBNAIL_MAX_BYTES:
+            self._response = response
+            watchdog = threading.Timer(max(0.1, deadline - time.monotonic()),
+                                       self._shut_socket, args=(response,))
+            watchdog.daemon = True
+            watchdog.start()
+            try:
+                if self._cancelled:
+                    raise RuntimeError('thumbnail load cancelled')
+                response.raise_for_status()
+                declared = response.headers.get('Content-Length')
+                if declared and declared.isdigit() and int(declared) > THUMBNAIL_MAX_BYTES:
                     raise ValueError('thumbnail is too large')
-                if time.monotonic() > deadline:
-                    raise TimeoutError('thumbnail download took too long')
+                body = bytearray()
+                for chunk in response.iter_content(chunk_size=8192):
+                    body.extend(chunk)
+                    if len(body) > THUMBNAIL_MAX_BYTES:
+                        raise ValueError('thumbnail is too large')
+                    if time.monotonic() > deadline:
+                        raise TimeoutError('thumbnail download took too long')
+                if self._cancelled or time.monotonic() > deadline:
+                    # A cut connection can look like a clean end of the body.
+                    raise TimeoutError('thumbnail download was interrupted')
+            finally:
+                watchdog.cancel()
+                self._response = None
         return bytes(body)
 
     def run(self):

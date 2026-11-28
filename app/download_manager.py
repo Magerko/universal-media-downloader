@@ -40,6 +40,7 @@ class DownloadManager(QObject):
         self.max_thumbnail_workers = 5  # Increased for better parallelism
         self.active_thumbnail_workers = 0
         self.thumbnail_queue = []
+        self._thumbnail_workers = set()
         # Tasks whose old worker is still winding down after a stop; starting a
         # second worker then would put two writers on the same file.
         self._restart_after_finish = set()
@@ -81,13 +82,22 @@ class DownloadManager(QObject):
         self.active_thumbnail_workers += 1
         worker = ThumbnailWorker(url, task, self.settings)
         worker.signals.thumbnail_loaded.connect(lambda pixmap: self.on_thumbnail_loaded(task, pixmap))
-        worker.signals.finished.connect(lambda: self.on_thumbnail_finished(task))
+        worker.signals.finished.connect(lambda: self.on_thumbnail_finished(task, worker))
+        self._thumbnail_workers.add(worker)
         self.thread_pool.start(worker)
+
+    def cancel_thumbnails(self):
+        """Drops queued thumbnails and cuts the running ones, so a slow image
+        host cannot keep the process alive after the window is closed."""
+        self.thumbnail_queue = []
+        for worker in list(self._thumbnail_workers):
+            worker.cancel()
 
     def on_thumbnail_loaded(self, task, pixmap):
         task.set_thumbnail(pixmap)
 
-    def on_thumbnail_finished(self, task):
+    def on_thumbnail_finished(self, task, worker=None):
+        self._thumbnail_workers.discard(worker)
         # Runs for success and failure alike, so the worker count cannot leak.
         self.active_thumbnail_workers = max(0, self.active_thumbnail_workers - 1)
         task.thumbnail_loading = False
