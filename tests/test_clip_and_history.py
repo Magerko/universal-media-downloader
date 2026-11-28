@@ -129,3 +129,24 @@ def test_history_title_column_has_its_own_label(qapp, tmp_path, monkeypatch, cod
     assert data['history_column_title'] != data['history_title']
     tab = HistoryTab(StubTranslator(code))
     assert tab.table.horizontalHeaderItem(1).text() == data['history_column_title']
+
+
+@pytest.mark.parametrize('code', LANGS)
+def test_a_long_card_note_wraps_and_asks_the_list_for_more_height(qapp, code):
+    from app.download_item_widget import DownloadItemWidget
+    translator = StubTranslator(code)
+    task = DownloadTask('https://example.com/v')
+    task.warning_message = translator.translate('subtitles_skipped_format')
+    widget = DownloadItemWidget(task, translator)
+    heights = []
+    widget.height_needed.connect(heights.append)
+    task.set_completed('C:/x.mp4')
+    widget.show()
+    widget.resize(2000, 200)
+    wide = widget.heightForWidth(2000)
+    widget.resize(1, 200)
+    qapp.processEvents()
+    assert widget.status_label.wordWrap()
+    assert heights and heights[-1] == widget.heightForWidth(widget.width())
+    assert heights[-1] > wide
+    widget.close()

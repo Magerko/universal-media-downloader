@@ -591,6 +591,8 @@ class MainWindow(QMainWindow):
         self.downloads_list.addItem(list_item)
         self.downloads_list.setItemWidget(list_item, item_widget)
         task.list_item = list_item
+        item_widget.height_needed.connect(
+            lambda height, item=list_item: item.setSizeHint(QSize(item.sizeHint().width(), height)))
         item_widget.remove_requested.connect(lambda: self.remove_download_item(task))
         item_widget.open_folder_requested.connect(lambda t=task: self.open_task_folder(t))
         item_widget.copy_link_requested.connect(lambda: QApplication.clipboard().setText(task.url))

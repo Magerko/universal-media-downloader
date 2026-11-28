@@ -3,7 +3,7 @@ import logging
 from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel,
                              QProgressBar, QPushButton, QMenu, QFrame)
 from PyQt6.QtGui import QPixmap, QIcon, QAction
-from PyQt6.QtCore import QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QSize, Qt, pyqtSignal
 from .download_task import DownloadTask
 from .timecode import format_timecode
 from . import paths
@@ -26,11 +26,13 @@ class DownloadItemWidget(QWidget):
     trim_requested = pyqtSignal()
     format_requested = pyqtSignal()
     selection_requested = pyqtSignal(object)
+    height_needed = pyqtSignal(int)
 
     def __init__(self, task: DownloadTask, translator):
         super().__init__()
         self.task = task
         self.translator = translator
+        self._reported_height = -1
         self.setObjectName('DownloadItem')
         self.initUI()
         self.connect_signals()
@@ -83,6 +85,9 @@ class DownloadItemWidget(QWidget):
         self.status_label = QLabel()
         self.status_label.setObjectName('StatusLabelItem')
         plain_label(self.status_label)
+        # A completed card can carry a long note (skipped subtitles, failed
+        # trim); wrapping keeps it readable at the minimum window width.
+        self.status_label.setWordWrap(True)
         status_row.addWidget(self.status_label, 1)
 
         # На виду, а не только в меню по правой кнопке: по карточке в
@@ -128,6 +133,31 @@ class DownloadItemWidget(QWidget):
 
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.show_context_menu)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._report_height()
+
+    def event(self, event):
+        handled = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest:
+            # Fonts and style are applied after the first resize, so the height
+            # computed there can be stale.
+            self._report_height()
+        return handled
+
+    def _report_height(self):
+        """Tells the list how tall the card must be at its current width.
+
+        The list item keeps the size hint it was given, so a label that wraps
+        onto a second line would otherwise be cut off.
+        """
+        if self.width() <= 0:
+            return
+        height = self.heightForWidth(self.width())
+        if height > 0 and height != self._reported_height:
+            self._reported_height = height
+            self.height_needed.emit(height)
 
     def mousePressEvent(self, event):
         """Передаёт клик списку, чтобы работало выделение с Shift и Ctrl.
@@ -187,6 +217,7 @@ class DownloadItemWidget(QWidget):
     def on_progress_update(self, percent, text):
         self.progress_bar.setValue(percent)
         self.status_label.setText(text)
+        self._report_height()
 
     def set_thumbnail(self, pixmap):
         scaled_pixmap = pixmap.scaled(self.thumbnail_label.size(), Qt.AspectRatioMode.KeepAspectRatio,
@@ -288,6 +319,7 @@ class DownloadItemWidget(QWidget):
             DownloadTask.Status.STOPPED: self.translator.translate('status_stopped'),
         }
         self.status_label.setText(status_text_map.get(status, ""))
+        self._report_height()
 
         self.setProperty('status', status.value)
         self.style().polish(self)
