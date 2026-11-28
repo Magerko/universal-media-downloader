@@ -62,16 +62,44 @@ class HistoryManager:
             self._set_aside_broken_file()
             self._history = []
             return
-        self._history = [e for e in data if isinstance(e, dict)]
+        self._history = [self._clean_entry(e) for e in data if isinstance(e, dict)]
         if self._renumber_duplicate_ids():
             self._dirty = True
             if self.autosave:
                 self.flush()
 
+    _TEXT_FIELDS = ('url', 'title', 'platform', 'status', 'date')
+
+    @classmethod
+    def _clean_entry(cls, entry):
+        """Makes the text fields strings: a hand-edited file or an extractor
+        that returned null must not break search and the table."""
+        for key in cls._TEXT_FIELDS:
+            value = entry.get(key)
+            if value is None:
+                entry[key] = ''
+            elif not isinstance(value, str):
+                entry[key] = str(value)
+        if entry.get('file_path') is not None and not isinstance(entry['file_path'], str):
+            entry['file_path'] = str(entry['file_path'])
+        return entry
+
     def _set_aside_broken_file(self):
-        """Keeps an unreadable history instead of overwriting it with an empty one."""
+        """Keeps an unreadable history instead of overwriting it with an empty one.
+
+        An earlier .bad file is never replaced: it may be the only copy of
+        something the user can still recover.
+        """
+        target = self.history_file + '.bad'
+        if os.path.exists(target):
+            stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+            target = f'{self.history_file}.bad-{stamp}'
+            number = 1
+            while os.path.exists(target):
+                number += 1
+                target = f'{self.history_file}.bad-{stamp}-{number}'
         try:
-            os.replace(self.history_file, self.history_file + '.bad')
+            os.replace(self.history_file, target)
         except OSError as e:
             logger.error(f"Could not set the broken history aside: {e}")
 
@@ -124,7 +152,7 @@ class HistoryManager:
 
     def add_entry(self, url, title, platform, status, file_path=None):
         """Add a new history entry."""
-        entry = {
+        entry = self._clean_entry({
             # len()+1 repeats an id after any deletion, and removing by id
             # would then delete two entries.
             'id': max((e.get('id') or 0 for e in self._history), default=0) + 1,
@@ -134,7 +162,7 @@ class HistoryManager:
             'status': status,
             'file_path': file_path,
             'date': datetime.now().isoformat()
-        }
+        })
         self._history.insert(0, entry)  # Add to beginning (newest first)
 
         # Keep only last 500 entries
@@ -153,7 +181,7 @@ class HistoryManager:
         query = query.lower()
         return [
             entry for entry in self._history
-            if query in entry.get('title', '').lower() or query in entry.get('url', '').lower()
+            if query in str(entry.get('title') or '').lower() or query in str(entry.get('url') or '').lower()
         ]
 
     def clear(self):
@@ -228,7 +256,7 @@ class HistoryTab(QWidget):
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels([
             self.translator.translate('history_date', 'Date'),
-            self.translator.translate('history_title', 'Title'),
+            self.translator.translate('history_column_title', 'Title'),
             self.translator.translate('history_platform', 'Platform'),
             self.translator.translate('history_status', 'Status')
         ])
@@ -277,7 +305,7 @@ class HistoryTab(QWidget):
 
         for row, entry in enumerate(entries):
             # Date
-            date_str = entry.get('date', '')
+            date_str = str(entry.get('date') or '')
             try:
                 dt = datetime.fromisoformat(date_str)
                 date_display = dt.strftime('%Y-%m-%d %H:%M')
@@ -289,19 +317,19 @@ class HistoryTab(QWidget):
             self.table.setItem(row, 0, date_item)
 
             # Title
-            title = entry.get('title', 'Unknown')
+            title = str(entry.get('title') or 'Unknown')
             if len(title) > 60:
                 title = title[:57] + '...'
             title_item = QTableWidgetItem(title)
-            title_item.setToolTip(tooltip(entry.get('title', '')))
+            title_item.setToolTip(tooltip(str(entry.get('title') or '')))
             self.table.setItem(row, 1, title_item)
 
             # Platform
-            platform_item = QTableWidgetItem(entry.get('platform', 'Unknown'))
+            platform_item = QTableWidgetItem(str(entry.get('platform') or 'Unknown'))
             self.table.setItem(row, 2, platform_item)
 
             # Status
-            status = entry.get('status', 'unknown')
+            status = str(entry.get('status') or 'unknown')
             status_display = self.translator.translate(f'status_{status}', status.capitalize())
             status_item = QTableWidgetItem(status_display)
 
@@ -477,7 +505,7 @@ class HistoryTab(QWidget):
 
         self.table.setHorizontalHeaderLabels([
             self.translator.translate('history_date', 'Date'),
-            self.translator.translate('history_title', 'Title'),
+            self.translator.translate('history_column_title', 'Title'),
             self.translator.translate('history_platform', 'Platform'),
             self.translator.translate('history_status', 'Status')
         ])
