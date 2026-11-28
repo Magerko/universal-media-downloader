@@ -83,6 +83,7 @@
     "deno_not_found_message": "Deno JavaScript runtime is not installed.\n\nYouTube downloads may not work properly without Deno.\n\nInstall Deno from: https://deno.com\n\nWindows (PowerShell):\nirm https://deno.land/install.ps1 | iex",
     "history": "History",
     "history_title": "Download History",
+    "history_column_title": "Title",
     "search_history": "Search by title or URL...",
     "refresh": "Refresh",
     "clear_all_history": "Clear All",
@@ -205,5 +206,6 @@
     "update_check_rate_limited": "GitHub is temporarily limiting requests from your network. Try again in about an hour.",
     "update_check_not_found": "No published releases were found on GitHub.",
     "trim_out_of_range": "The selected part starts after the end of the video (length {duration}). Choose an earlier start.",
-    "trim_empty_result": "Trimming produced an empty file. Check the start and end times."
+    "trim_empty_result": "Trimming produced an empty file. Check the start and end times.",
+    "trim_failed_kept_full": "trimming failed, the whole video was saved"
 }

@@ -83,6 +83,7 @@
     "deno_not_found_message": "未安装 Deno JavaScript 运行时。\n\n没有 Deno，YouTube 下载可能无法正常工作。\n\n请从以下地址安装 Deno：https://deno.com\n\nWindows（PowerShell）：\nirm https://deno.land/install.ps1 | iex",
     "history": "历史记录",
     "history_title": "下载历史",
+    "history_column_title": "标题",
     "search_history": "按标题或链接搜索...",
     "refresh": "刷新",
     "clear_all_history": "全部清除",
@@ -205,5 +206,6 @@
     "update_check_rate_limited": "GitHub 暂时限制了来自你所在网络的请求。请约一小时后重试。",
     "update_check_not_found": "在 GitHub 上没有找到已发布的版本。",
     "trim_out_of_range": "所选片段的起点在视频结束之后（时长 {duration}）。请选择更早的起点。",
-    "trim_empty_result": "裁剪生成了空文件。请检查起始和结束时间。"
+    "trim_empty_result": "裁剪生成了空文件。请检查起始和结束时间。",
+    "trim_failed_kept_full": "裁剪失败，已保存完整视频"
 }

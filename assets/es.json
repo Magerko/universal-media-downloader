@@ -83,6 +83,7 @@
     "deno_not_found_message": "El entorno de ejecución Deno JavaScript no está instalado.\n\nLas descargas de YouTube podrían no funcionar correctamente sin Deno.\n\nInstale Deno desde: https://deno.com\n\nWindows (PowerShell):\nirm https://deno.land/install.ps1 | iex",
     "history": "Historial",
     "history_title": "Historial de Descargas",
+    "history_column_title": "Título",
     "search_history": "Buscar por título o URL...",
     "refresh": "Actualizar",
     "clear_all_history": "Borrar todo",
@@ -205,5 +206,6 @@
     "update_check_rate_limited": "GitHub está limitando temporalmente las solicitudes de su red. Inténtelo de nuevo en aproximadamente una hora.",
     "update_check_not_found": "No se encontraron versiones publicadas en GitHub.",
     "trim_out_of_range": "La parte seleccionada empieza después del final del video (duración {duration}). Elija un inicio anterior.",
-    "trim_empty_result": "El recorte produjo un archivo vacío. Compruebe las horas de inicio y fin."
+    "trim_empty_result": "El recorte produjo un archivo vacío. Compruebe las horas de inicio y fin.",
+    "trim_failed_kept_full": "el recorte falló, se guardó el video completo"
 }

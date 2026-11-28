@@ -83,6 +83,7 @@
     "deno_not_found_message": "JavaScript-середовище Deno не встановлено.\n\nЗавантаження з YouTube може працювати некоректно без Deno.\n\nВстановіть Deno: https://deno.com\n\nWindows (PowerShell):\nirm https://deno.land/install.ps1 | iex",
     "history": "Історія",
     "history_title": "Історія завантажень",
+    "history_column_title": "Назва",
     "search_history": "Пошук за назвою або URL...",
     "refresh": "Оновити",
     "clear_all_history": "Очистити все",
@@ -205,5 +206,6 @@
     "update_check_rate_limited": "GitHub тимчасово обмежує запити з вашої мережі. Повторіть приблизно через годину.",
     "update_check_not_found": "На GitHub не знайдено опублікованих релізів.",
     "trim_out_of_range": "Вибраний уривок починається після кінця відео (тривалість {duration}). Виберіть раніший початок.",
-    "trim_empty_result": "Обрізання дало порожній файл. Перевірте час початку й кінця."
+    "trim_empty_result": "Обрізання дало порожній файл. Перевірте час початку й кінця.",
+    "trim_failed_kept_full": "обрізання не вдалося, збережено відео повністю"
 }
