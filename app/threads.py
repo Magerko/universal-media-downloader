@@ -776,6 +776,12 @@ class DownloadWorker(QRunnable):
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(self.task.url, download=False)
                 predicted_filepath = ydl.prepare_filename(info)
+                if self.task.has_clip and not video_only_mode:
+                    # Cheaper to refuse now than after downloading the whole video.
+                    known = info.get('duration') or self.task.duration
+                    if known and (self.task.clip_start or 0.0) >= known - 0.05:
+                        raise RuntimeError(self.translator.translate('trim_out_of_range').format(
+                            duration=format_timecode(known)))
                 if self.task.is_stop_requested() or self._cancel_requested:
                     raise yt_dlp.utils.DownloadCancelled("Download stopped before start.")
                 self.task.update_progress(2, self.translator.translate('progress_starting'))
@@ -793,9 +799,13 @@ class DownloadWorker(QRunnable):
                 elif self.task.has_clip:
                     try:
                         final_filepath = self._cut_clip(final_filepath)
-                    except Exception as e:
-                        logger.error(f"Clip cut failed for {safe_url(self.task.url)}: {scrub(e)}")
+                    except yt_dlp.utils.DownloadCancelled:
                         raise
+                    except Exception as e:
+                        # The full video is already on disk; deleting it for a failed
+                        # cut would force the user to download it again.
+                        logger.error(f"Clip cut failed for {safe_url(self.task.url)}: {scrub(e)}")
+                        self.task.warning_message = self.translator.translate('trim_failed_kept_full')
                 elif self.settings.value('video_container_policy', 'remux', type=str) == 'convert':
                     try:
                         final_filepath = self._convert_to_mp4(final_filepath)
