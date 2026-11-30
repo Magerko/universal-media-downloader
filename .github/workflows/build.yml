@@ -69,12 +69,6 @@ jobs:
             throw "tag $env:GITHUB_REF_NAME does not match app/version.py (${{ steps.version.outputs.value }})"
           }
 
-      - name: Tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        timeout-minutes: 10
-        run: python -X faulthandler -m pytest -v -o faulthandler_timeout=90
-
       - name: Fetch ffmpeg
         run: |
           $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/$env:FFMPEG_TAG/$env:FFMPEG_ZIP"
@@ -93,6 +87,14 @@ jobs:
           }
           $license = Get-ChildItem ffmpeg_dl -Recurse -Include LICENSE.txt, LICENSE | Select-Object -First 1
           if ($license) { Copy-Item $license.FullName vendor\FFMPEG-LICENSE.txt }
+          # The tests and the app look for ffmpeg on PATH when it is not bundled.
+          Add-Content -Path $env:GITHUB_PATH -Value (Resolve-Path vendor).Path
+
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        timeout-minutes: 10
+        run: python -X faulthandler -m pytest -v -o faulthandler_timeout=90
 
       - name: Build
         run: pyinstaller --noconfirm --clean UniversalMediaDownloader.spec
@@ -167,11 +169,20 @@ jobs:
           name: UniversalMediaDownloader-windows-x64
           path: release_files
 
-      - name: Publish release
+      - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          # The list endpoint, unlike gh release view, also returns drafts.
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == env.GITHUB_REF_NAME) | .id')
+          if [ -n "$existing" ]; then
+            echo "Release for $GITHUB_REF_NAME already exists (id: $existing); leaving it untouched."
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" release_files/* \
             --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag \
             --title "Universal Media Downloader $GITHUB_REF_NAME" \
             --generate-notes

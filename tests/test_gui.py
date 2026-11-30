@@ -11,6 +11,8 @@ from app.update_checker import UpdateChecker
 @pytest.fixture
 def make_window(qapp, tmp_path, monkeypatch):
     monkeypatch.setattr(UpdateChecker, 'check_for_updates', lambda self, silent=False: None)
+    # Without ffmpeg the window opens a modal warning and nobody is there to close it.
+    monkeypatch.setattr(MainWindow, 'check_ffmpeg', lambda self: None)
     windows = []
 
     def make(language='en', **settings_values):
