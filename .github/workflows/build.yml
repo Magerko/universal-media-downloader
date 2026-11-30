@@ -72,7 +72,8 @@ jobs:
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m pytest -q
+        timeout-minutes: 10
+        run: python -X faulthandler -m pytest -v -o faulthandler_timeout=90
 
       - name: Fetch ffmpeg
         run: |
