@@ -15,6 +15,18 @@
   Десктопний застосунок для завантаження відео та аудіо з популярних сайтів. Працює на yt-dlp і PyQt6.
 </p>
 
+<p align="center">
+  <a href="https://github.com/Magerko/universal-media-downloader/stargazers"><img alt="Зірки" src="https://img.shields.io/github/stars/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%D0%97%D1%96%D1%80%D0%BA%D0%B8&amp;labelColor=1f2430&amp;logo=github&amp;color=f5b301"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases"><img alt="Завантаження" src="https://img.shields.io/github/downloads/Magerko/universal-media-downloader/total?style=for-the-badge&amp;label=%D0%97%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F&amp;labelColor=1f2430&amp;color=2ea44f"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases/latest"><img alt="Версія" src="https://img.shields.io/github/v/release/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%D0%92%D0%B5%D1%80%D1%81%D1%96%D1%8F&amp;labelColor=1f2430&amp;color=3b82f6"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/actions/workflows/build.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Magerko/universal-media-downloader/build.yml?branch=main&amp;style=for-the-badge&amp;label=CI&amp;labelColor=1f2430&amp;logo=githubactions&amp;logoColor=white"></a>
+  <br>
+  <a href="https://github.com/Magerko/universal-media-downloader/forks"><img alt="Форки" src="https://img.shields.io/github/forks/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%D0%A4%D0%BE%D1%80%D0%BA%D0%B8&amp;labelColor=1f2430&amp;color=8b5cf6"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/commits/main"><img alt="Оновлено" src="https://img.shields.io/github/last-commit/Magerko/universal-media-downloader/main?style=for-the-badge&amp;label=%D0%9E%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BE&amp;labelColor=1f2430&amp;color=0ea5e9"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases/latest"><img alt="Платформа" src="https://img.shields.io/badge/%D0%9F%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0-Windows-64748b?style=for-the-badge&amp;label=%D0%9F%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0&amp;labelColor=1f2430&amp;color=64748b"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/blob/main/LICENSE"><img alt="Ліцензія" src="https://img.shields.io/github/license/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%D0%9B%D1%96%D1%86%D0%B5%D0%BD%D0%B7%D1%96%D1%8F&amp;labelColor=1f2430&amp;color=64748b"></a>
+</p>
+
 ## Завантажити для Windows
 
 **[Завантажити останню версію](https://github.com/Magerko/universal-media-downloader/releases/latest)** і запустити `UniversalMediaDownloader-<версія>-setup.exe`.

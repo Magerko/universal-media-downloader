@@ -15,6 +15,18 @@
   A desktop app for downloading video and audio from popular sites. Built on yt-dlp and PyQt6.
 </p>
 
+<p align="center">
+  <a href="https://github.com/Magerko/universal-media-downloader/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Magerko/universal-media-downloader?style=for-the-badge&amp;label=Stars&amp;labelColor=1f2430&amp;logo=github&amp;color=f5b301"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Magerko/universal-media-downloader/total?style=for-the-badge&amp;label=Downloads&amp;labelColor=1f2430&amp;color=2ea44f"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Magerko/universal-media-downloader?style=for-the-badge&amp;label=Release&amp;labelColor=1f2430&amp;color=3b82f6"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/actions/workflows/build.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Magerko/universal-media-downloader/build.yml?branch=main&amp;style=for-the-badge&amp;label=CI&amp;labelColor=1f2430&amp;logo=githubactions&amp;logoColor=white"></a>
+  <br>
+  <a href="https://github.com/Magerko/universal-media-downloader/forks"><img alt="Forks" src="https://img.shields.io/github/forks/Magerko/universal-media-downloader?style=for-the-badge&amp;label=Forks&amp;labelColor=1f2430&amp;color=8b5cf6"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Magerko/universal-media-downloader/main?style=for-the-badge&amp;label=Last%20commit&amp;labelColor=1f2430&amp;color=0ea5e9"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases/latest"><img alt="Platform" src="https://img.shields.io/badge/Platform-Windows-64748b?style=for-the-badge&amp;label=Platform&amp;labelColor=1f2430&amp;color=64748b"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/Magerko/universal-media-downloader?style=for-the-badge&amp;label=License&amp;labelColor=1f2430&amp;color=64748b"></a>
+</p>
+
 ## Download for Windows
 
 **[Download the latest release](https://github.com/Magerko/universal-media-downloader/releases/latest)** and run `UniversalMediaDownloader-<version>-setup.exe`.

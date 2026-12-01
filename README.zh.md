@@ -15,6 +15,18 @@
   一款桌面应用，用于从热门网站下载视频和音频。基于 yt-dlp 和 PyQt6。
 </p>
 
+<p align="center">
+  <a href="https://github.com/Magerko/universal-media-downloader/stargazers"><img alt="星标" src="https://img.shields.io/github/stars/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%E6%98%9F%E6%A0%87&amp;labelColor=1f2430&amp;logo=github&amp;color=f5b301"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases"><img alt="下载" src="https://img.shields.io/github/downloads/Magerko/universal-media-downloader/total?style=for-the-badge&amp;label=%E4%B8%8B%E8%BD%BD&amp;labelColor=1f2430&amp;color=2ea44f"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases/latest"><img alt="版本" src="https://img.shields.io/github/v/release/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%E7%89%88%E6%9C%AC&amp;labelColor=1f2430&amp;color=3b82f6"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/actions/workflows/build.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Magerko/universal-media-downloader/build.yml?branch=main&amp;style=for-the-badge&amp;label=CI&amp;labelColor=1f2430&amp;logo=githubactions&amp;logoColor=white"></a>
+  <br>
+  <a href="https://github.com/Magerko/universal-media-downloader/forks"><img alt="复刻" src="https://img.shields.io/github/forks/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%E5%A4%8D%E5%88%BB&amp;labelColor=1f2430&amp;color=8b5cf6"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/commits/main"><img alt="最近更新" src="https://img.shields.io/github/last-commit/Magerko/universal-media-downloader/main?style=for-the-badge&amp;label=%E6%9C%80%E8%BF%91%E6%9B%B4%E6%96%B0&amp;labelColor=1f2430&amp;color=0ea5e9"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/releases/latest"><img alt="平台" src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows-64748b?style=for-the-badge&amp;label=%E5%B9%B3%E5%8F%B0&amp;labelColor=1f2430&amp;color=64748b"></a>
+  <a href="https://github.com/Magerko/universal-media-downloader/blob/main/LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/Magerko/universal-media-downloader?style=for-the-badge&amp;label=%E8%AE%B8%E5%8F%AF%E8%AF%81&amp;labelColor=1f2430&amp;color=64748b"></a>
+</p>
+
 ## 下载 Windows 版
 
 **[下载最新版本](https://github.com/Magerko/universal-media-downloader/releases/latest)**，然后运行 `UniversalMediaDownloader-<版本>-setup.exe`。
