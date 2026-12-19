@@ -201,6 +201,7 @@
     "use_system_certs": "Trust the system certificate store",
     "use_system_certs_hint": "Uses the certificates your operating system trusts instead of the bundled list. Needed when an antivirus or a company proxy inspects HTTPS traffic. Applies to new downloads.",
     "cert_error_hint": "The site's security certificate could not be verified. An antivirus with HTTPS scanning or a company proxy usually causes this. Try turning on \"Trust the system certificate store\" in Settings > Network, or turn off HTTPS scanning in your antivirus.",
+    "ip_blocked_hint": "TikTok blocked access from your IP address: the video is unavailable in your region or network. Turn on a proxy in Settings > Network and try again.",
     "already_running": "Universal Media Downloader is already running.",
     "cookie_browser_none": "None",
     "update_check_rate_limited": "GitHub is temporarily limiting requests from your network. Try again in about an hour.",

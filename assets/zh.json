@@ -201,6 +201,7 @@
     "use_system_certs": "信任系统证书库",
     "use_system_certs_hint": "使用操作系统信任的证书，而不是内置的证书列表。当杀毒软件或公司代理检查 HTTPS 流量时需要开启。对新的下载生效。",
     "cert_error_hint": "无法验证网站的安全证书。这通常由带 HTTPS 扫描的杀毒软件或公司代理引起。请在“设置 > 网络”中开启“信任系统证书库”，或在杀毒软件中关闭 HTTPS 扫描。",
+    "ip_blocked_hint": "TikTok 已阻止从你的 IP 地址访问：该视频在你的地区或网络中不可用。请在“设置 > 网络”中启用代理后重试。",
     "already_running": "Universal Media Downloader 已在运行。",
     "cookie_browser_none": "无",
     "update_check_rate_limited": "GitHub 暂时限制了来自你所在网络的请求。请约一小时后重试。",
