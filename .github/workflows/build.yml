@@ -24,9 +24,11 @@ env:
   # To update: pick a tag at https://github.com/BtbN/FFmpeg-Builds/releases,
   # download the zip, compute its SHA-256 and compare with checksums.sha256
   # published next to it, then change all three values together.
-  FFMPEG_TAG: autobuild-2026-11-18-12-39
-  FFMPEG_ZIP: ffmpeg-N-129046-g3a78197c4c-win64-gpl.zip
-  FFMPEG_SHA256: bda4c0e93eb0bb4354345c1615ae3afb38b540d866806b08042ef580dac241af
+  # Pick the last autobuild of a month: daily autobuilds are deleted after
+  # about a week, while month-end builds stay available.
+  FFMPEG_TAG: autobuild-2026-11-30-12-45
+  FFMPEG_ZIP: ffmpeg-N-129410-g7deb6639f9-win64-gpl.zip
+  FFMPEG_SHA256: 18fbb8bf7aea6afd9defd850778e71f5944131b7cab49f5e32931fe8826a3822
   INNO_SETUP_VERSION: '6.7.1'
 
 jobs:
