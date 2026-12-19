@@ -188,6 +188,34 @@ def test_certificate_error_while_fetching_info_is_explained(qapp):
     assert 'system certificate store' in task.error_message
 
 
+def test_tiktok_ip_block_is_recognised(qapp):
+    from app.threads import is_ip_block_error
+    assert is_ip_block_error(
+        'ERROR: [TikTok] 771570933494830210: Your IP address is blocked from accessing this post')
+    # Older yt-dlp releases reported the same refusal as a raw status code.
+    assert is_ip_block_error('ERROR: [TikTok] 771570933494830210: Video not available, status code 10204')
+    assert not is_ip_block_error('HTTP Error 404: Not Found')
+    worker, task = _worker()
+    task.platform = 'TikTok'
+    explained = worker._explain_error(
+        'ERROR: [TikTok] 771570933494830210: Your IP address is blocked from accessing this post')
+    assert 'IP address is blocked' in explained
+    assert 'proxy' in explained.lower()
+
+
+def test_ip_block_while_fetching_info_is_explained(qapp, translator):
+    manager = DownloadManager(FakeSettings(), None, QThreadPool(), translator)
+    task = T('u')
+    manager.on_info_error(
+        task, 'ERROR: [TikTok] 771570933494830210: Your IP address is blocked from accessing this post')
+    assert translator.translate('ip_blocked_hint') in task.error_message
+    assert task.error_message.startswith(translator.translate('error_getting_info'))
+
+    ordinary = T('v')
+    manager.on_info_error(ordinary, 'HTTP Error 404: Not Found')
+    assert translator.translate('ip_blocked_hint') not in ordinary.error_message
+
+
 def test_retry_failed_starts_the_download_after_the_info_arrives(qapp):
     manager = DownloadManager(FakeSettings(), None, QThreadPool(), StubTranslator('en'))
     started, begun = [], []

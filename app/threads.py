@@ -143,6 +143,17 @@ def is_certificate_error(message):
     return 'certificate_verify_failed' in lowered or 'certificate verify failed' in lowered
 
 
+def is_ip_block_error(message):
+    """TikTok's answer when the post is unavailable for the user's IP.
+
+    yt-dlp used to report the raw status code; the current extractor names the
+    reason. Both mean the same: the site, not the app, refused this network.
+    """
+    lowered = str(message).lower()
+    return ('your ip address is blocked from accessing this post' in lowered
+            or 'status code 10204' in lowered)
+
+
 THUMBNAIL_MAX_BYTES = 5 * 1024 * 1024
 THUMBNAIL_DEADLINE = 20.0
 
@@ -668,6 +679,8 @@ class DownloadWorker(QRunnable):
         """
         if is_certificate_error(message):
             return f"{message}\n\n{self.translator.translate('cert_error_hint')}"
+        if is_ip_block_error(message):
+            return f"{message}\n\n{self.translator.translate('ip_blocked_hint')}"
         lowered = message.lower()
         looks_like_js = any(marker in lowered for marker in self._JS_FAILURE_MARKERS)
         if not looks_like_js or 'youtube' not in (self.task.platform or '').lower():
